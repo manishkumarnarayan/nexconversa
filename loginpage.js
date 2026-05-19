@@ -1,9 +1,14 @@
-import { auth } from "./firebase.js";
+import { auth , db } from "./firebase.js";
 import {
     signInWithEmailAndPassword,
     GoogleAuthProvider,
     signInWithPopup,
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+import {
+    collection,
+    addDoc,
+} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { signinGoogle } from "./signin-google.js";
 
 document.getElementById("login-btn").addEventListener("click", () => {
     const email = document.getElementById("email").value;
@@ -12,6 +17,7 @@ document.getElementById("login-btn").addEventListener("click", () => {
         .then((userCredential) => {
             const user = userCredential.user;
             console.log("User logged in:", user);
+            window.location.href = "./index.html";
         })
         .catch((error) => {
             const errorCode = error.code;
@@ -21,15 +27,5 @@ document.getElementById("login-btn").addEventListener("click", () => {
 });
 
 document.getElementById("google-btn").addEventListener("click", () => {
-    const provider = new GoogleAuthProvider();
-    signInWithPopup(auth, provider)
-        .then((result) => {
-            const user = result.user;
-            console.log("User logged in:", user);
-        })
-        .catch((error) => {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            console.log("Error:", errorCode, errorMessage);
-        });
+    signinGoogle();
 });

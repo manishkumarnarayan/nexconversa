@@ -4,6 +4,7 @@ import {
     GoogleAuthProvider,
     signInWithPopup,
     signInWithEmailAndPassword,
+    deleteUser
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import {
     collection,
@@ -12,6 +13,7 @@ import {
     query,
     where
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { signinGoogle } from "./signin-google.js";
 
 document.getElementById("signup-btn").addEventListener("click", () => {
     const username = document.getElementById("username").value;
@@ -39,11 +41,14 @@ document.getElementById("signup-btn").addEventListener("click", () => {
                     const user = userCredential.user;
                     console.log("User created:", user);
                     addDoc(collection(db, "users"), {
+                        pfp: "https://res.cloudinary.com/dluqa1ct0/image/upload/q_auto/f_auto/v1779180098/pfp_jcxqp6.jpg",
                         username: username,
                         email: email,
                         uid: user.uid,
                         fullName: fullName,
+                        access: "user"
                     });
+                    window.location.href = "./index.html";
                 })
         })
         .catch((error) => {
@@ -54,20 +59,5 @@ document.getElementById("signup-btn").addEventListener("click", () => {
 });
 
 document.getElementById("google-btn").addEventListener("click", () => {
-    const provider = new GoogleAuthProvider();
-    signInWithPopup(auth, provider)
-        .then((result) => {
-            const user = result.user;
-            console.log("User created:", user);
-            addDoc(collection(db, "users"), {
-                fullName: user.displayName,
-                email: user.email,
-                uid: user.uid,
-            });
-        })
-        .catch((error) => {
-            const errorCode = error.code;
-            const errorMessage = error.message;
-            console.log("Error:", errorCode, errorMessage);
-        });
+    signinGoogle();
 });
