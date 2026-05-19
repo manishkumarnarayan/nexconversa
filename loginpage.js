@@ -4,10 +4,6 @@ import {
     GoogleAuthProvider,
     signInWithPopup,
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import {
-    collection,
-    addDoc,
-} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { signinGoogle } from "./signin-google.js";
 
 document.getElementById("login-btn").addEventListener("click", () => {
