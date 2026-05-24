@@ -1,10 +1,10 @@
-import { auth , db } from "./firebase.js";
+import { auth , db } from "../firebase.js";
 import {
     signInWithEmailAndPassword,
     GoogleAuthProvider,
     signInWithPopup,
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import { signinGoogle } from "./signin-google.js";
+import { signinGoogle } from "../signin-google.js";
 
 document.getElementById("login-btn").addEventListener("click", () => {
     const email = document.getElementById("email").value;
