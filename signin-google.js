@@ -1,26 +1,20 @@
 import { auth, db } from "./firebase.js";
 import {
-    createUserWithEmailAndPassword,
     GoogleAuthProvider,
     signInWithPopup,
-    signInWithEmailAndPassword,
-    deleteUser
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import {
-    collection,
-    addDoc,
-    getDocs,
-    query,
-    where
+    setDoc,
+    doc
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
-async function addUser(user,pfp_url) {
+async function addUser(user) {
     const username = () => {
-        const len = 6;
+        const len = 10;
         return Math.random().toString(36).substring(2, 2 + len);
     };
-    await addDoc(collection(db, "users"), {
-        pfp: pfp_url,
+    await setDoc(doc(db, "users", user.uid), {
+        pfp: user.photoURL,
         fullName: user.displayName,
         username: username(),
         email: user.email,
@@ -34,11 +28,12 @@ function signinGoogle(){
     const sign = signInWithPopup(auth, provider)
     .then((result) => {
         const user = result.user;
-        console.log("User logged in:", user);
         if (result._tokenResponse.isNewUser){
-            addUser(user,user.photoURL);
+            addUser(user);
         }
-        window.location.href = "./index.html";
+        setTimeout(() => {
+            window.location.href = "../index.html";
+        }, 1000);
     })
     .catch((error) => {
         const errorCode = error.code;

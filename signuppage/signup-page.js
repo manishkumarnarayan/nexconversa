@@ -1,19 +1,16 @@
-import { auth, db } from "./firebase.js";
+import { auth, db } from "../firebase.js";
 import {
     createUserWithEmailAndPassword,
-    GoogleAuthProvider,
-    signInWithPopup,
     signInWithEmailAndPassword,
-    deleteUser
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import {
     collection,
-    addDoc,
     getDocs,
     query,
     where
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
-import { signinGoogle } from "./signin-google.js";
+import { signinGoogle } from "../signin-google.js";
+import { addUser } from "../adduserintodb.js";
 
 document.getElementById("signup-btn").addEventListener("click", () => {
     const username = document.getElementById("username").value;
@@ -40,15 +37,10 @@ document.getElementById("signup-btn").addEventListener("click", () => {
                 .then((userCredential) => {
                     const user = userCredential.user;
                     console.log("User created:", user);
-                    addDoc(collection(db, "users"), {
-                        pfp: "https://res.cloudinary.com/dluqa1ct0/image/upload/q_auto/f_auto/v1779180098/pfp_jcxqp6.jpg",
-                        username: username,
-                        email: email,
-                        uid: user.uid,
-                        fullName: fullName,
-                        access: "user"
-                    });
-                    window.location.href = "./index.html";
+                    addUser(username,fullName,"https://res.cloudinary.com/dluqa1ct0/image/upload/q_auto/f_auto/v1779180098/pfp_jcxqp6.jpg",email,user.uid);
+                    setTimeout(() => {
+                        window.location.href = "../index.html";
+                    }, 1000);
                 })
         })
         .catch((error) => {

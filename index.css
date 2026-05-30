@@ -1,5 +1,7 @@
 body{
-    background: linear-gradient(to top, black,rgb(82, 81, 81));
+    background-image: url("./background/blob-scene-haikei.svg");
+    background-size: cover;
+    background-repeat: no-repeat;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -38,6 +40,12 @@ body{
     background: rgba(0, 0, 0, 0.5);
     border-radius: 10px;
     overflow: hidden;
+    transition: ease-in-out 0.5s;
+}
+.chats:hover{
+    border: 2px solid white;
+    transition: ease-in-out 0.5s;
+
 }
 .messages{
     height: 97%;
@@ -49,7 +57,7 @@ body{
 #chats-text{
     color: #FFFFFF;
     width: 100%;
-    font-family: "Finlandica Headline", sans-serif;
+    font-family: "Quicksand", sans-serif;
     font-size: 20px;
     font-weight: 200;
     letter-spacing: 1px;
@@ -65,9 +73,10 @@ body{
     margin: 10px;
     background: rgba(100, 100, 100, 0.3);
     border-radius: 50px;
+    font-family: "Quicksand", sans-serif;
     padding: 10px;
     width: 95%;
-    height: 40px;
+    font-size: 15px;
     border: none;
     outline: none;
     color: #FFFFFF;
@@ -83,4 +92,24 @@ body{
     height: 100%;
     width: 100%;
     border-radius: 50%;
+}
+
+.material-symbols-outlined {
+  font-variation-settings:
+  'FILL' 0,
+  'wght' 200,
+  'GRAD' -25,
+  'opsz' 24
+}
+
+.clear-btn{
+  color: #FFFFFF;
+}
+
+.search-bar{
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
 }

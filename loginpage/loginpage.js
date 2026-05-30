@@ -1,8 +1,6 @@
 import { auth , db } from "../firebase.js";
 import {
     signInWithEmailAndPassword,
-    GoogleAuthProvider,
-    signInWithPopup,
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import { signinGoogle } from "../signin-google.js";
 
@@ -13,7 +11,9 @@ document.getElementById("login-btn").addEventListener("click", () => {
         .then((userCredential) => {
             const user = userCredential.user;
             console.log("User logged in:", user);
-            window.location.href = "./index.html";
+            setTimeout(() => {
+                window.location.href = "../index.html";
+            }, 1000);
         })
         .catch((error) => {
             const errorCode = error.code;

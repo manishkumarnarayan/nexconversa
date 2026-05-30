@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
         console.log(user);
         if (!user) {
             console.log("User is signed out");
-            window.location.href = "./loginpage.html";
+            window.location.href = "./loginpage/loginpage.html";
             return;
         }
         console.log(user.photoURL);
