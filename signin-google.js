@@ -19,7 +19,8 @@ async function addUser(user) {
         username: username(),
         email: user.email,
         uid: user.uid,
-        access: "user"
+        access: "user",
+        friends : ["none"]
     });
 }
 

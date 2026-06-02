@@ -11,7 +11,8 @@ async function addUser(usernamei,name,pfp_url,emaili,uidi) {
         username: usernamei,
         email: emaili,
         uid: uidi,
-        access: "user"
+        access: "user",
+        friends : ["none"]
     });
 }
 

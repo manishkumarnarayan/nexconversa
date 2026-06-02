@@ -3,23 +3,44 @@ import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/f
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
 document.addEventListener("DOMContentLoaded", () => {
-    onAuthStateChanged(auth, (user) => {
-        console.log(user);
+    onAuthStateChanged(auth, async (user) => {
         if (!user) {
             console.log("User is signed out");
             window.location.href = "./loginpage/loginpage.html";
             return;
         }
-        console.log(user.photoURL);
+        const querySnapshot = await getDocs(collection(db, "users"));
+        const chatSnapshot = await getDocs(collection(db, "chats"));
         async function getProfilePic() {
-            const querySnapshot = await getDocs(collection(db, "users"));
             querySnapshot.forEach((doc) => {
                 if (doc.data().uid === user.uid){
-                    console.log(doc.data().pfp);
                     document.getElementById("profile-pic").src = doc.data().pfp;     
                 }
             }); 
         }
         getProfilePic();
+        async function getchats(){
+            let chats;
+            querySnapshot.forEach((doc) => {
+                if (doc.data().uid === user.uid){
+                    chats = doc.data().chats;
+                }
+            });
+            return chats;
+        }
+        async function displayChats(){
+            const chats = await getchats();
+            chats.forEach((chatss) => {
+                const chatsList = document.getElementById("chats-list");
+                const chat = document.createElement("li");
+                chatSnapshot.forEach((doc) => {
+                    if(doc.data().mid === chatss){
+                        chat.textContent = doc.data().name;
+                    }
+                })
+                chatsList.appendChild(chat);
+            });
+        }
+        displayChats();
     });
 })
