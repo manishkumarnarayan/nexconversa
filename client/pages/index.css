@@ -43,11 +43,7 @@ body{
     overflow: hidden;
     transition: ease-in-out 0.5s;
 }
-.chats:hover{
-    border: 2px solid white;
-    transition: ease-in-out 0.5s;
 
-}
 #chats-text{
     color: #FFFFFF;
     width: 100%;
@@ -185,12 +181,19 @@ body{
 #msg-box{
     height: 85%;
     width: 100%;
+    overflow: scroll;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    align-content: center;
 }
 
 #msg-input-bar{
     height: 7%;
     width: 100%;
-    background: rgba(0, 0, 0, 1);
+    background: rgba(0, 0, 0, 0);
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -203,4 +206,26 @@ body{
     font-weight: 200;
     border-bottom-left-radius: 10px;
     border-bottom-right-radius: 10px;
+}
+
+#msg-input-bar button{
+    background: rgba(0, 0, 0, 0);
+    border: none;
+    outline: none;
+    cursor: pointer;
+    border-radius: 50px;
+}
+
+#msg-input{
+    width: 90%;
+    padding: 10px;
+    border-radius: 50px;
+    outline: none;
+    border: none;
+    background-color: black;
+    color: #FFFFFF;
+    padding-left: 15px;
+    font-family: "Quicksand", sans-serif;
+    font-weight: 200;
+    letter-spacing: 1px;
 }
