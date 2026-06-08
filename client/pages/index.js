@@ -1,10 +1,10 @@
 import { auth, db } from "/client/firebase/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import { collection, getDocs, addDoc, query, where, onSnapshot, orderBy } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { collection, getDocs, addDoc, query, where, onSnapshot, orderBy, doc} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { displayChats } from "/client/components/chat-list/displaychats.js";
 import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
-import {displayMessages} from "/client/components/messages/displaymessages.js"
+import { displayMessages } from "/client/components/messages/displaymessages.js"
 
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -26,14 +26,17 @@ document.addEventListener("DOMContentLoaded", () => {
         displayChats(user.uid);
         const chatlist = document.getElementById("chats-list")
         let selectedchat = null
-        let selected = false
+        let unsubscribe = null;
         chatlist.addEventListener("click", async(e) => {
-            if (e.target.tagName === "LI") {
-                selectedchat = e.target.innerHTML;
-                document.getElementById("msg-header").innerHTML = selectedchat
+            if (e.target.tagName !== "LI") return
+            selectedchat = e.target.innerHTML;
+            document.getElementById("msg-header").innerHTML = selectedchat
+            if(unsubscribe){
+                unsubscribe()
             }
-            selected = true
-            displayMessages(selectedchat)
+            unsubscribe = onSnapshot(query(collection(db, 'chats', String(await getmid(selectedchat)), 'messages'), orderBy('timestamp', 'asc')), (snapshot) => {
+                displayMessages(selectedchat, user.uid)
+            })
         })
         const sendbtn = document.getElementById("send-btn")
         sendbtn.addEventListener("click", () => {
@@ -43,10 +46,5 @@ document.addEventListener("DOMContentLoaded", () => {
                 document.getElementById("msg-input").value = ""
             }
         })
-        setInterval(() => {
-            if(selected){
-                displayMessages(selectedchat)
-            }
-        }, 1000);
     })
 })

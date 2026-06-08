@@ -163,7 +163,7 @@ body{
 #msg-header{
     height: 8%;
     width: 100%;
-    background: rgba(0, 0, 0, 1);
+    background: rgba(0, 0, 0, 0.4);
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -181,19 +181,15 @@ body{
 #msg-box{
     height: 85%;
     width: 100%;
-    overflow: scroll;
-    scrollbar-width: none;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    align-content: center;
+    justify-content: flex-end;
 }
 
 #msg-input-bar{
     height: 7%;
     width: 100%;
-    background: rgba(0, 0, 0, 0);
+    background: rgba(255, 255, 255, 0);
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -222,7 +218,7 @@ body{
     border-radius: 50px;
     outline: none;
     border: none;
-    background-color: black;
+    background-color: rgba(70, 70, 70, 0.315);
     color: #FFFFFF;
     padding-left: 15px;
     font-family: "Quicksand", sans-serif;
@@ -235,5 +231,35 @@ body{
     list-style: none;
     list-style-type: none;
     margin: 0;
-    padding: 0;
+    padding: 0 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: scroll;
+    scrollbar-width: none;
+    padding: 0px 10px;
+}
+
+#msg-list li {
+    width: 100%;
+    display: grid;
+}
+
+.chatbubble{
+    background:rgba(155, 155, 155, 0.358);
+    color: white;
+    padding: 10px;
+    border-radius: 10px;
+    margin: 2px 0;
+    text-align: left;
+    justify-self: left;
+}
+
+.chatbubble.sender{
+    background:rgba(155, 155, 155, 0.358);
+    color: white;
+    padding: 10px;
+    border-radius: 10px;
+    margin: 2px 0;
+    text-align: left;
+    justify-self: right;
 }
