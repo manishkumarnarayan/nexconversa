@@ -1,6 +1,6 @@
 import { auth, db } from "/client/firebase/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import { collection, getDocs, addDoc, query, where, onSnapshot, orderBy, doc} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { collection, getDocs, query, onSnapshot, orderBy} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { displayChats } from "/client/components/chat-list/displaychats.js";
 import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
