@@ -1,11 +1,10 @@
 import { auth, db } from "/client/firebase/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import { collection, getDocs, query, onSnapshot, orderBy} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { collection, getDocs, query, onSnapshot, orderBy, where} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { displayChats } from "/client/components/chat-list/displaychats.js";
 import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
-import { displayMessages } from "/client/components/messages/displaymessages.js"
-
+import { displaynewmessage } from "/client/components/messages/displaynewmessages.js"
 
 document.addEventListener("DOMContentLoaded", () => {
     onAuthStateChanged(auth, async (user) => {
@@ -14,30 +13,42 @@ document.addEventListener("DOMContentLoaded", () => {
             window.location.href = "/client/pages/loginpage/loginpage.html";
             return;
         }
-        async function getProfilePic() {
-            const querySnapshot = await getDocs(collection(db, "users"));
-            querySnapshot.forEach((doc) => {
-                if (doc.data().uid === user.uid){
-                    document.getElementById("profile-pic").src = doc.data().pfp;     
-                }
-            }); 
-        }
-        getProfilePic();
+        const pfp = (await getDocs(query(collection(db, "users"), where("uid", "==", user.uid)))).docs[0].data().pfp
+        document.getElementById("profile-pic").src = pfp;
         displayChats(user.uid);
         const chatlist = document.getElementById("chats-list")
+        const centerScreen = document.querySelector(".center-screen")
+        const backBtn = document.getElementById("back-btn")
         let selectedchat = null
         let unsubscribe = null;
+
         chatlist.addEventListener("click", async(e) => {
             if (e.target.tagName !== "LI") return
             selectedchat = e.target.innerHTML;
-            document.getElementById("msg-header").innerHTML = selectedchat
+            document.getElementById("chat-name").innerHTML = selectedchat;
+
+            if (centerScreen) {
+                centerScreen.classList.add("show-messages");
+            }
+
             if(unsubscribe){
                 unsubscribe()
             }
             unsubscribe = onSnapshot(query(collection(db, 'chats', String(await getmid(selectedchat)), 'messages'), orderBy('timestamp', 'asc')), (snapshot) => {
-                displayMessages(selectedchat, user.uid)
+                snapshot.docChanges().forEach((change) => {
+                    if(change.type === "added"){
+                        displaynewmessage(change.doc.data(), user.uid)
+                    }
+                })
             })
         })
+
+        if (backBtn && centerScreen) {
+            backBtn.addEventListener("click", () => {
+                centerScreen.classList.remove("show-messages");
+            });
+        }
+
         const sendbtn = document.getElementById("send-btn")
         sendbtn.addEventListener("click", () => {
             const msginput = document.getElementById("msg-input").value

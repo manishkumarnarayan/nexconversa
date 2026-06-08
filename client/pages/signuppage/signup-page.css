@@ -71,4 +71,20 @@ input::-ms-reveal, input::-webkit-password-reveal{
 }   
 #name input{
     width: 50%;
+}
+
+@media (max-width: 480px) {
+    .signup-container {
+        width: 85%;
+        max-width: 360px;
+        padding: 25px 20px;
+        box-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
+    }
+    #name {
+        flex-direction: column;
+        gap: 0;
+    }
+    #name input {
+        width: calc(100% - 10px);
+    }
 }   

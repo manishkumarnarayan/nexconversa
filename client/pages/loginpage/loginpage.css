@@ -104,3 +104,12 @@ body{
 .sep:not(:empty)::after{
     margin-left: 10px;
 }
+
+@media (max-width: 480px) {
+    .login-container {
+        width: 85%;
+        max-width: 360px;
+        padding: 25px 20px;
+        box-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
+    }
+}
