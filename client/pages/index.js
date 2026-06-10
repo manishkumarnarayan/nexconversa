@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (e.target.tagName !== "LI") return
             selectedchat = e.target.innerHTML;
             document.getElementById("chat-name").innerHTML = selectedchat;
-
+            document.getElementById("msg-list").innerHTML = "";
             if (centerScreen) {
                 centerScreen.classList.add("show-messages");
             }
@@ -41,6 +41,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 })
             })
+            document.getElementById("temp").remove();
+            document.getElementById("msg-header").classList.add("show");
+            document.getElementById("msg-input-bar").classList.add("show");
         })
 
         if (backBtn && centerScreen) {
@@ -55,6 +58,15 @@ document.addEventListener("DOMContentLoaded", () => {
             if(selectedchat!==null){
                 sendmsg(msginput, user, selectedchat)
                 document.getElementById("msg-input").value = ""
+            }
+        })
+        document.getElementById("msg-input").addEventListener("keypress", (e) => {
+            if(e.key === "Enter"){
+                const msginput = document.getElementById("msg-input").value
+                if(selectedchat!==null){
+                    sendmsg(msginput, user, selectedchat)
+                    document.getElementById("msg-input").value = ""
+                }
             }
         })
     })
