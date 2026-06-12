@@ -25,7 +25,10 @@ document.addEventListener("DOMContentLoaded", () => {
         chatlist.addEventListener("click", async(e) => {
             if (e.target.tagName !== "LI") return
             selectedchat = e.target.innerHTML;
-            document.getElementById("chat-name").innerHTML = selectedchat;
+            let chat = document.querySelectorAll("#chat-name")
+            chat.forEach((chat) => {
+                chat.innerHTML = selectedchat;
+            })
             document.getElementById("msg-list").innerHTML = "";
             if (centerScreen) {
                 centerScreen.classList.add("show-messages");
@@ -69,5 +72,36 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             }
         })
+        const chatname = document.getElementById("chat-name")
+        const chatsettingmenu = document.getElementById("chat-setting-menu")
+        let overName = false;
+        let overMenu = false;
+
+        chatname.addEventListener("mouseenter", () => {
+            overName = true;
+            chatsettingmenu.style.display = "grid";
+        });
+
+        chatname.addEventListener("mouseleave", () => {
+            overName = false;
+
+            setTimeout(() => {
+                if (!overName && !overMenu) {
+                    chatsettingmenu.style.display = "none";
+                }
+            }, 100);
+        });
+        chatsettingmenu.addEventListener("mouseenter", () => {
+            overMenu = true;
+        });
+        
+        chatsettingmenu.addEventListener("mouseleave", () => {
+            overMenu = false;
+            
+            if (!overName) {
+                chatsettingmenu.style.display = "none";
+            }
+        });
+        console.log(document.getElementById("members").parentElement)
     })
 })
