@@ -5,7 +5,7 @@ import { displayChats } from "/client/components/chat-list/displaychats.js";
 import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
 import { displaynewmessage } from "/client/components/messages/displaynewmessages.js"
-
+import { getUsers } from '/client/components/messages/getusers.js'
 document.addEventListener("DOMContentLoaded", () => {
     onAuthStateChanged(auth, async (user) => {
         if (!user) {
@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const backBtn = document.getElementById("back-btn")
         let selectedchat = null
         let unsubscribe = null;
-
+        let notselected = true
         chatlist.addEventListener("click", async(e) => {
             if (e.target.tagName !== "LI") return
             selectedchat = e.target.innerHTML;
@@ -44,9 +44,29 @@ document.addEventListener("DOMContentLoaded", () => {
                     }
                 })
             })
-            document.getElementById("temp").remove();
-            document.getElementById("msg-header").classList.add("show");
-            document.getElementById("msg-input-bar").classList.add("show");
+            if(notselected){
+                document.getElementById("temp").remove();
+                document.getElementById("msg-header").classList.add("show");
+                document.getElementById("msg-input-bar").classList.add("show");
+                notselected = false
+            }
+            const users = await getUsers(await getmid(selectedchat))
+            const memberslist = document.getElementById('members-list')
+            memberslist.innerHTML = ''
+            const getuserdata = async (uid)=>{
+                const q = await getDocs(query(collection(db,'users'),where('uid','==',uid)))
+                return q.docs[0].data()
+            }
+            users.forEach(async (users)=>{
+                const li = document.createElement('li')
+                let data = await getuserdata(users)
+                let username = data.username
+                if (username.length > 10) {
+                    username = username.slice(0,10)+'...'
+                }
+                li.innerHTML = username
+                memberslist.appendChild(li)
+            })
         })
 
         if (backBtn && centerScreen) {
@@ -102,6 +122,5 @@ document.addEventListener("DOMContentLoaded", () => {
                 chatsettingmenu.style.display = "none";
             }
         });
-        console.log(document.getElementById("members").parentElement)
     })
 })
