@@ -254,16 +254,25 @@ body{
     letter-spacing: 1px;
 }
 
+.chat-setting-menu #chat-name{
+    border-bottom: 1px solid #FFFFFF;
+}
 #members{
     height: 70dvh;
     display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    align-content: center;
+    flex-direction: column;
     overflow: scroll;
     scrollbar-width: none;
     color: #FFFFFF;
+}
+
+#members p{
+    display: grid;
+    height: 5dvh;
+    width: 100%;
+    justify-self: flex-start;
+    align-self: flex-start;
+    border-bottom: 1px solid #FFFFFF;
 }
 
 #members-list{
@@ -295,7 +304,7 @@ body{
     justify-content: center;
     text-align: center;
     margin: 0px;
-    border-radius: 50px;
+    border-radius: 10px;
     transition: ease-in-out 0.2s;
 }
 #members-list li:hover{
@@ -355,23 +364,77 @@ body{
 }
 
 .chatbubble{
-    background:rgba(155, 155, 155, 0.358);
+    background:rgba(155, 155, 155, 0.5);
     color: white;
-    padding: 10px;
+    display: grid;
+    width: fit-content;
+    max-width: 75%;
+    grid-template-rows: 1% 98% 1%;
+    align-items: center;
     border-radius: 10px;
     margin: 2px 0;
     text-align: left;
     justify-self: left;
+    overflow: hidden;
 }
 
 .chatbubble.sender{
     background:rgba(155, 155, 155, 0.358);
     color: white;
-    padding: 10px;
     border-radius: 10px;
     margin: 2px 0;
     text-align: left;
     justify-self: right;
+    overflow: hidden;
+}
+
+.chatbubble #sender{
+    background:rgba(0, 0, 0, 0);
+    display: flex;
+    flex-direction: row;
+    font-size: 1vmax;
+    padding-left: 5px;
+    padding-top: 10px;
+    padding-right: 10px;
+    transform: scale(0.7);
+    transform-origin: right;
+    color: #000000;
+    font-weight: 700;
+}
+
+.chatbubble.sender #sender{
+    flex-direction: row-reverse;
+    font-size: 1vmax;
+    padding-left: 10px;
+    padding-top: 10px;
+    padding-right: 5px;
+}
+.chatbubble #date{
+    background:rgba(0, 0, 0, 0);
+    display: flex;
+    flex-direction: row;
+    font-size: 1px;
+    padding-left: 5px;
+    padding-bottom: 12px;
+    padding-right: 10px;
+    transform: scale(0.7);
+    transform-origin: right;
+    color: #000000;
+    font-weight: 700;
+}
+.chatbubble.sender #date{
+    flex-direction: row-reverse;
+    flex-direction: row-reverse;
+    font-size: 1px;
+    padding-left: 10px;
+    padding-bottom: 12px;
+    padding-right: 5px;
+}
+
+.chatbubble #message{
+    padding: 0 5px;
+    display: flex;
+    flex-direction: row;
 }
 
 #temp{
