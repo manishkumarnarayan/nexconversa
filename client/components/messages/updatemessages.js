@@ -1,5 +1,5 @@
 import { db } from "/client/firebase/firebase.js";
-import { collection, getDocs ,orderBy,query, onSnapshot} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { collection,onSnapshot} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { getmid } from "/client/components/messages/getmid.js";
 
 export async function updateMessages(selectedchat){

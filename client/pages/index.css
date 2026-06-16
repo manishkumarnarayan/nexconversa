@@ -45,6 +45,26 @@ body{
     transition: ease-in-out 0.5s;
 }
 
+#add-button{
+    position: absolute;
+    bottom: 4%;
+    left: 26%;
+}
+
+#add-btn{
+    background: rgba(155, 155, 155, 0.358);
+    border: none;
+    outline: none;
+    cursor: pointer;
+    border-radius: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    justify-items: center;
+    align-content: center;
+    padding: 10px;
+}
+
 #chats-text{
     color: #FFFFFF;
     width: 100%;
@@ -397,13 +417,14 @@ body{
     padding-top: 10px;
     padding-right: 10px;
     transform: scale(0.7);
-    transform-origin: right;
+    transform-origin: left;
     color: #000000;
     font-weight: 700;
 }
 
 .chatbubble.sender #sender{
     flex-direction: row-reverse;
+    transform-origin: right;
     font-size: 1vmax;
     padding-left: 10px;
     padding-top: 10px;
@@ -418,13 +439,13 @@ body{
     padding-bottom: 12px;
     padding-right: 10px;
     transform: scale(0.7);
-    transform-origin: right;
+    transform-origin: left;
     color: #000000;
     font-weight: 700;
 }
 .chatbubble.sender #date{
     flex-direction: row-reverse;
-    flex-direction: row-reverse;
+    transform-origin: right;
     font-size: 1px;
     padding-left: 10px;
     padding-bottom: 12px;
