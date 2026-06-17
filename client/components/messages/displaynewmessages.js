@@ -2,6 +2,7 @@ import {getDoc} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firest
 
 export async function displaynewmessage(msg, uid){
     if (msg.message.trim() == '') return
+    console.log(msg);
     const msgbox = document.getElementById("msg-list")
     const isscroll = msgbox.scrollTop + msgbox.clientHeight >= msgbox.scrollHeight
     let issender = false

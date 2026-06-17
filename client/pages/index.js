@@ -19,6 +19,15 @@ document.addEventListener("DOMContentLoaded", () => {
         const chatlist = document.getElementById("chats-list")
         const centerScreen = document.querySelector(".center-screen")
         const backBtn = document.getElementById("back-btn")
+        const msginputEl = document.getElementById("msg-input")
+
+        const autoResize = () => {
+            if (msginputEl) {
+                msginputEl.style.height = "auto";
+                msginputEl.style.height = msginputEl.scrollHeight + "px";
+            }
+        };
+
         let selectedchat = null
         let unsubscribe = null;
         let notselected = true
@@ -30,6 +39,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 chat.innerHTML = selectedchat;
             })
             document.getElementById("msg-list").innerHTML = "";
+            if (msginputEl) {
+                msginputEl.value = "";
+                autoResize();
+            }
             if (centerScreen) {
                 centerScreen.classList.add("show-messages");
             }
@@ -76,22 +89,31 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         const sendbtn = document.getElementById("send-btn")
-        sendbtn.addEventListener("click", () => {
-            const msginput = document.getElementById("msg-input").value
-            if(selectedchat!==null){
-                sendmsg(msginput, user, selectedchat)
-                document.getElementById("msg-input").value = ""
-            }
-        })
-        document.getElementById("msg-input").addEventListener("keypress", (e) => {
-            if(e.key === "Enter"){
-                const msginput = document.getElementById("msg-input").value
-                if(selectedchat!==null){
-                    sendmsg(msginput, user, selectedchat)
-                    document.getElementById("msg-input").value = ""
+
+        const handleSend = () => {
+            if (msginputEl && selectedchat !== null) {
+                const msgVal = msginputEl.value.trim();
+                if (msgVal !== "") {
+                    sendmsg(msgVal, user, selectedchat);
+                    msginputEl.value = "";
+                    autoResize();
                 }
             }
-        })
+        };
+
+        if (sendbtn) {
+            sendbtn.addEventListener("click", handleSend);
+        }
+
+        if (msginputEl) {
+            msginputEl.addEventListener("input", autoResize);
+            msginputEl.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" && e.shiftKey) {
+                    e.preventDefault();
+                    handleSend();
+                }
+            });
+        }
         const chatname = document.getElementById("chat-name")
         const chatsettingmenu = document.getElementById("chat-setting-menu")
         let overName = false;

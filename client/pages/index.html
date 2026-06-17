@@ -21,13 +21,10 @@
             </div>
         </div>
         <div class="chats">
+            
             <div id = 'chats-text'>Chats</div>
             <div class="search-bar">
                 <input type="search" id="search-bar" placeholder="Search">
-            </div>
-            <div id="chats">
-                <ul id="chats-list">
-                </ul>
             </div>
             <div id="add-button">
                 <button id="add-btn">
@@ -35,8 +32,11 @@
                         <path d="M0 0h24v24H0z" fill="none" />
                         <path fill="currentColor" d="M18 12.998h-5v5a1 1 0 0 1-2 0v-5H6a1 1 0 0 1 0-2h5v-5a1 1 0 0 1 2 0v5h5a1 1 0 0 1 0 2" />
                     </svg>
-
                 </button>
+            </div>
+            <div id="chats">
+                <ul id="chats-list">
+                </ul>
             </div>
         </div>
         <div class="messages">
@@ -62,17 +62,11 @@
             </div>
             <div id="msg-box">  
                 <ul id = "msg-list">
-                    <li>
-                        <div class="chatbubble">
-                            <div id="sender">deathrax</div>
-                            <div id="msg">hello</div>
-                            <div id="date">12.34.3</div>
-                        </div>
-                    </li>
+                    
                 </ul>
             </div>
             <div id="msg-input-bar">
-                <input type="message" id="msg-input" placeholder="Type a message">
+                <textarea id="msg-input" placeholder="Type a message" rows="1"></textarea>
                 <button id="send-btn">
                     <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24">
                         <path d="M0 0h24v24H0z" fill="none" />
