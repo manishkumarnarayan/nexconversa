@@ -6,6 +6,7 @@ import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
 import { displaynewmessage } from "/client/components/messages/displaynewmessages.js"
 import { getUsers } from '/client/components/messages/getusers.js'
+import { initAddChats } from "/client/components/chat/addChats.js";
 document.addEventListener("DOMContentLoaded", () => {
     onAuthStateChanged(auth, async (user) => {
         if (!user) {
@@ -16,6 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const pfp = (await getDocs(query(collection(db, "users"), where("uid", "==", user.uid)))).docs[0].data().pfp
         document.getElementById("profile-pic").src = pfp;
         displayChats(user.uid);
+        initAddChats(user);
         const chatlist = document.getElementById("chats-list")
         const centerScreen = document.querySelector(".center-screen")
         const backBtn = document.getElementById("back-btn")

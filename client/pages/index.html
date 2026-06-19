@@ -79,6 +79,38 @@
             </div> -->
         </div>
     </div>
+    <div id="add-chat-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="modal-close-btn" class="modal-close-btn" aria-label="Close modal">&times;</button>
+            <h2>Create Group Chat</h2>
+            
+            <div class="modal-field">
+                <label for="new-chat-name">Group Name</label>
+                <input type="text" id="new-chat-name" placeholder="Enter group name" autocomplete="off">
+            </div>
+            
+            <div class="modal-field">
+                <label>Add Members</label>
+                <div class="member-search-row">
+                    <input type="text" id="search-username" placeholder="Search username..." autocomplete="off">
+                    <select id="member-role">
+                        <option value="member">Member</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                    <button id="add-member-btn" type="button">Add</button>
+                </div>
+                <div id="search-error" class="error-msg"></div>
+            </div>
+
+            <div class="modal-field">
+                <label>Selected Members</label>
+                <ul id="selected-members-list">
+                </ul>
+            </div>
+
+            <button id="create-chat-submit-btn" class="submit-btn">Create Group</button>
+        </div>
+    </div>
     <script type="module" src="index.js"></script>
 </body>
 </html>
