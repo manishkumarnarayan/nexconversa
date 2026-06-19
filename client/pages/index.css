@@ -407,98 +407,125 @@ body{
     background: rgba(255, 255, 255, 0.4);
 }
 
-#msg-list{
+#msg-list {
     color: #FFFFFF;
     list-style: none;
     list-style-type: none;
     margin: 0;
-    padding: 0 10px;
+    padding: 10px 15px;
     display: flex;
     flex-direction: column;
-    overflow: scroll;
+    overflow-y: auto;
     scrollbar-width: none;
-    padding: 0px 10px;
+    gap: 8px;
+}
+
+#msg-list::-webkit-scrollbar {
+    display: none;
 }
 
 #msg-list li {
     width: 100%;
-    display: grid;
-}
-
-.chatbubble{
-    background:rgba(155, 155, 155, 0.5);
-    color: white;
-    display: grid;
-    width: fit-content;
-    max-width: 75%;
-    grid-template-rows: 1% 98% 1%;
-    align-items: center;
-    border-radius: 10px;
-    margin: 2px 0;
-    text-align: left;
-    justify-self: left;
-    overflow: hidden;
-}
-
-.chatbubble.sender{
-    background:rgba(155, 155, 155, 0.358);
-    color: white;
-    border-radius: 10px;
-    margin: 2px 0;
-    text-align: left;
-    justify-self: right;
-    overflow: hidden;
-}
-
-.chatbubble #sender{
-    background:rgba(0, 0, 0, 0);
     display: flex;
-    flex-direction: row;
-    font-size: 1vmax;
-    padding-left: 5px;
-    padding-top: 10px;
-    padding-right: 10px;
-    transform: scale(0.7);
-    transform-origin: left;
-    color: #000000;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+#msg-list li.incoming-msg {
+    justify-content: flex-start;
+}
+
+#msg-list li.outgoing-msg {
+    justify-content: flex-end;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#msg-list li {
+    animation: fadeInUp 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.chatbubble {
+    display: flex;
+    flex-direction: column;
+    max-width: 65%;
+    padding: 10px 14px;
+    position: relative;
+    font-family: "Quicksand", sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    box-sizing: border-box;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+}
+
+.incoming-msg .chatbubble {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #f3f4f6;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px 16px 16px 4px;
+}
+
+.outgoing-msg .chatbubble {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px 16px 4px 16px;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+
+.chatbubble:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.outgoing-msg .chatbubble:hover {
+    box-shadow: 0 6px 18px rgba(79, 70, 229, 0.35);
+}
+
+.chatbubble .sender-name {
+    font-size: 11px;
     font-weight: 700;
+    color: #a5b4fc;
+    margin-bottom: 4px;
+    text-transform: capitalize;
+    letter-spacing: 0.5px;
+    user-select: none;
 }
 
-.chatbubble.sender #sender{
-    flex-direction: row-reverse;
-    transform-origin: right;
-    font-size: 1vmax;
-    padding-left: 10px;
-    padding-top: 10px;
-    padding-right: 5px;
-}
-.chatbubble #date{
-    background:rgba(0, 0, 0, 0);
-    display: flex;
-    flex-direction: row;
-    font-size: 1px;
-    padding-left: 5px;
-    padding-bottom: 12px;
-    padding-right: 10px;
-    transform: scale(0.7);
-    transform-origin: left;
-    color: #000000;
-    font-weight: 700;
-}
-.chatbubble.sender #date{
-    flex-direction: row-reverse;
-    transform-origin: right;
-    font-size: 1px;
-    padding-left: 10px;
-    padding-bottom: 12px;
-    padding-right: 5px;
-}
-
-.chatbubble #message{
-    padding: 0 5px;
-    display: flex;
-    flex-direction: row;
+.chatbubble .message-text {
+    word-break: break-word;
     white-space: pre-wrap;
+    font-weight: 400;
+}
+
+.chatbubble .message-date {
+    font-size: 9px;
+    font-weight: 500;
+    align-self: flex-end;
+    margin-top: 5px;
+    opacity: 0.6;
+    user-select: none;
+    letter-spacing: 0.2px;
+}
+
+.incoming-msg .message-date {
+    color: #d1d5db;
+}
+
+.outgoing-msg .message-date {
+    color: #e0e7ff;
 }
 
 #temp{

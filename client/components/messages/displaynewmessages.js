@@ -7,57 +7,56 @@ export function displaynewmessage(msg, uid){
     console.log(msg);
     const msgbox = document.getElementById("msg-list")
     const isscroll = msgbox.scrollTop + msgbox.clientHeight >= msgbox.scrollHeight
-    let issender = false
+    const issender = msg.sender && msg.sender.id === uid
     
     const li = document.createElement("li")
+    li.classList.add(issender ? "outgoing-msg" : "incoming-msg")
+    
     const chatbubble = document.createElement("div")
     chatbubble.setAttribute("class", "chatbubble")
-    
-    const senderName = document.createElement("div")
-    senderName.setAttribute("id", "sender")
-    
-    const messageText = document.createElement("div")
-    messageText.setAttribute("id", "message")
-    
-    const date = document.createElement("div")
-    date.setAttribute("id", "date")
-    
-    if (msg.sender && msg.sender.id === uid) {
+    if (issender) {
         chatbubble.classList.add("sender")
-        issender = true
     }
     
+    const messageText = document.createElement("div")
+    messageText.setAttribute("class", "message-text")
     messageText.innerHTML = msg.message
     
-    const msgDate = msg.timestamp ? new Date(msg.timestamp.toMillis()) : new Date();
-    date.innerHTML = msgDate.toLocaleString()
+    const date = document.createElement("div")
+    date.setAttribute("class", "message-date")
     
-    chatbubble.appendChild(senderName)
+    const msgDate = msg.timestamp ? new Date(msg.timestamp.toMillis()) : new Date()
+    date.innerHTML = msgDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    
+    if (!issender && msg.sender) {
+        const senderName = document.createElement("div")
+        senderName.setAttribute("class", "sender-name")
+        chatbubble.appendChild(senderName)
+        
+        const senderId = msg.sender.id
+        if (userCache[senderId]) {
+            senderName.innerHTML = userCache[senderId]
+        } else {
+            senderName.innerHTML = "Loading..."
+            getDoc(msg.sender).then((senderDoc) => {
+                if (senderDoc.exists()) {
+                    const fullName = senderDoc.data().fullName
+                    userCache[senderId] = fullName
+                    senderName.innerHTML = fullName
+                } else {
+                    senderName.innerHTML = "Unknown User"
+                }
+            }).catch((err) => {
+                console.error("Error fetching sender details:", err)
+                senderName.innerHTML = "Error"
+            })
+        }
+    }
+    
     chatbubble.appendChild(messageText)
     chatbubble.appendChild(date)
     li.appendChild(chatbubble)
     msgbox.appendChild(li)
-    
-    if (msg.sender) {
-        const senderId = msg.sender.id;
-        if (userCache[senderId]) {
-            senderName.innerHTML = userCache[senderId];
-        } else {
-            senderName.innerHTML = "Loading...";
-            getDoc(msg.sender).then((senderDoc) => {
-                if (senderDoc.exists()) {
-                    const fullName = senderDoc.data().fullName;
-                    userCache[senderId] = fullName;
-                    senderName.innerHTML = fullName;
-                } else {
-                    senderName.innerHTML = "Unknown User";
-                }
-            }).catch((err) => {
-                console.error("Error fetching sender details:", err);
-                senderName.innerHTML = "Error";
-            });
-        }
-    }
     
     if (isscroll || issender) {
         setTimeout(() => {
