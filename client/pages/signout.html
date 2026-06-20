@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sign Out</title>
+</head>
+<body>
+    <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 100px;">
+        <h2>Signing you out...</h2>
+    </div>
+    <script type="module">
+        import { auth } from "/client/firebase/firebase.js";
+        import { signOut } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+        signOut(auth).then(() => {
+            console.log("Signed out successfully");
+            window.location.href = "/client/pages/loginpage/loginpage.html";
+        }).catch((err) => {
+            console.error("Signout error:", err);
+            document.body.innerHTML = "<h2>Sign out failed.</h2><p>" + err.message + "</p>";
+        });
+    </script>
+</body>
+</html>

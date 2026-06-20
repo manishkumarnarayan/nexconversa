@@ -171,7 +171,8 @@ export function initAddChats(currentUser) {
                 mid: mid,
                 name: chatName,
                 createdBy: currentUser.uid,
-                createdAt: serverTimestamp()
+                createdAt: serverTimestamp(),
+                type : "group"
             });
 
             // 3. Add creator (owner) to members subcollection

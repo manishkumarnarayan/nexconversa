@@ -4,7 +4,6 @@ const userCache = {};
 
 export function displaynewmessage(msg, uid){
     if (msg.message.trim() == '') return
-    console.log(msg);
     const msgbox = document.getElementById("msg-list")
     const isscroll = msgbox.scrollTop + msgbox.clientHeight >= msgbox.scrollHeight
     const issender = msg.sender && msg.sender.id === uid

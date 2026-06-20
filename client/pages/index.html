@@ -19,6 +19,55 @@
             <div class="profile">
                 <img src="" id="profile-pic" alt="">
             </div>
+            <button id="friends-btn" class="left-bar-btn" aria-label="Friends">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <div id="friends-badge" class="badge"></div>
+            </button>
+        </div>
+        <div id="friends-menu" class="friends-menu-container">
+            <div class="friends-menu-header">
+                <h3>Friends Menu</h3>
+                <button id="close-friends-menu-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                        <path d="M0 0h24v24H0z" fill="none" />
+                        <path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.758 17.243L12.001 12m5.243-5.243L12 12m0 0L6.758 6.757M12.001 12l5.243 5.243" />
+                    </svg>
+                </button>
+            </div>
+            <div class="friends-menu-tabs">
+                <button id="tab-friends" class="tab-btn active">Friends</button>
+                <button id="tab-requests" class="tab-btn">Requests <span id="requests-tab-badge" class="tab-badge">0</span></button>
+                <button id="tab-status" class="tab-btn">Request Status</button>
+            </div>
+            <div class="friends-menu-content">
+                <!-- Friends Tab View -->
+                <div id="view-friends" class="tab-view active">
+                    <div class="friends-search">
+                        <input type="text" id="friends-search-input" placeholder="Search friends...">
+                    </div>
+                    <div class="friends-list-wrapper">
+                        <ul id="friends-list-container" class="friends-list"></ul>
+                    </div>
+                    <button id="add-friends" class="add-friends-btn">Add Friend</button>
+                </div>
+                <!-- Requests Tab View -->
+                <div id="view-requests" class="tab-view">
+                    <div class="requests-list-wrapper">
+                        <ul id="requests-list-container" class="requests-list"></ul>
+                    </div>
+                </div>
+                <!-- Status Tab View -->
+                <div id="view-status" class="tab-view">
+                    <div class="status-list-wrapper">
+                        <ul id="status-list-container" class="status-list"></ul>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="chats">
             
@@ -109,6 +158,27 @@
             </div>
 
             <button id="create-chat-submit-btn" class="submit-btn">Create Group</button>
+        </div>
+    </div>
+    <div id="add-friend-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="friend-modal-close-btn" class="modal-close-btn" aria-label="Close modal">&times;</button>
+            <h2>Add Friend</h2>
+            
+            <div class="modal-field">
+                <label for="friend-username-input">Friend's Username</label>
+                <input type="text" id="friend-username-input" placeholder="Enter username" autocomplete="off">
+            </div>
+            
+            <div class="modal-field">
+                <label for="friend-message-input">Custom Message (Optional)</label>
+                <input type="text" id="friend-message-input" placeholder="Say hello!" autocomplete="off">
+            </div>
+            
+            <div id="friend-error" class="error-msg"></div>
+            <div id="friend-success" class="success-msg"></div>
+
+            <button id="add-friend-submit-btn" class="submit-btn">Send Friend Request</button>
         </div>
     </div>
     <script type="module" src="index.js"></script>

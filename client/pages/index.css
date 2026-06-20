@@ -13,6 +13,7 @@ body{
     width: 100vw;
     padding: 0%;
     margin: 0;
+    font-family: "Quicksand", sans-serif;
 }
 
 .center-screen{
@@ -24,6 +25,7 @@ body{
     gap: 0.5%;
     height: 100%;
     width: 98%;
+    z-index: 1;
 }
 .left-bar{
     height: 97%;
@@ -909,4 +911,497 @@ body{
 
 .submit-btn:active {
     transform: translateY(0);
-}
+}
+
+/* ==========================================
+   Friends Feature Styles
+   ========================================== */
+
+/* Friends Button in Left Sidebar */
+.left-bar-btn {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    outline: none;
+}
+
+.left-bar-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: #6366f1;
+    transform: scale(1.05);
+}
+
+.left-bar-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* Red Notification Badges */
+.left-bar-btn .badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    background: #ef4444;
+    color: white;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    width: 16px;
+    height: 16px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #141414;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Friends Hover Menu Container */
+.friends-menu-container {
+    display: none;
+    position: absolute;
+    left: calc(5% + 15px);
+    top: 10%;
+    width: 350px;
+    height: 480px;
+    background: rgba(15, 15, 15, 0.93);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    z-index: 999;
+    flex-direction: column;
+    overflow: hidden;
+    animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    box-sizing: border-box;
+    z-index: 1000;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.friends-menu-header {
+    display: grid;
+    grid-template-columns: 10fr 1fr;
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.friends-menu-header h3 {
+    margin: 0;
+    font-family: "Quicksand", sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+}
+
+#close-friends-menu-btn {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    outline: none;
+}
+
+#close-friends-menu-btn:hover {
+    background: rgba(255, 255, 255, 0);
+    color: #6366f1;
+    transform: scale(1.05);
+}
+
+#close-friends-menu-btn svg {
+    width: 22px;
+    height: 22px;
+}
+/* Tabs styling */
+.friends-menu-tabs {
+    display: flex;
+    padding: 0 10px;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.friends-menu-tabs .tab-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: rgba(255, 255, 255, 0.5);
+    font-family: "Quicksand", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 12px 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-bottom: 2px solid transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.friends-menu-tabs .tab-btn:hover {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.friends-menu-tabs .tab-btn.active {
+    color: #6366f1;
+    border-bottom-color: #6366f1;
+    font-weight: 600;
+}
+
+.tab-badge {
+    background: rgba(239, 68, 68, 0.2);
+    color: #f87171;
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* Content & List area styling */
+.friends-menu-content {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+}
+
+.tab-view {
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+.tab-view.active {
+    display: flex;
+}
+
+.friends-search {
+    margin-bottom: 10px;
+}
+
+.friends-search input {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #ffffff;
+    font-family: "Quicksand", sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.friends-search input:focus {
+    border-color: #6366f1;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Scrollable lists */
+.friends-list-wrapper, .requests-list-wrapper, .status-list-wrapper {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+.friends-list-wrapper::-webkit-scrollbar, 
+.requests-list-wrapper::-webkit-scrollbar, 
+.status-list-wrapper::-webkit-scrollbar {
+    width: 5px;
+}
+
+.friends-list-wrapper::-webkit-scrollbar-thumb,
+.requests-list-wrapper::-webkit-scrollbar-thumb,
+.status-list-wrapper::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+.friends-list, .requests-list, .status-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* List Item Design */
+.friends-list li, .requests-list li, .status-list li {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.friends-list li:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.friend-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.friend-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.friend-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.friend-username {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+/* Chat Button in friends list */
+.friend-chat-btn {
+    background: rgba(99, 102, 241, 0.15);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    color: #a5b4fc;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.friend-chat-btn:hover {
+    background: #6366f1;
+    color: white;
+    transform: scale(1.05);
+}
+
+.friend-chat-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Incoming Request Card styling */
+.request-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.request-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.request-sender-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.request-sender-username {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.request-message {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.7);
+    margin: 8px 0;
+    font-style: italic;
+    word-break: break-word;
+}
+
+.request-actions {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.request-actions button {
+    flex: 1;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 0;
+    font-family: "Quicksand", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-accept {
+    background: #10b981;
+    color: white;
+}
+
+.btn-accept:hover {
+    background: #059669;
+}
+
+.btn-reject {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.2) !important;
+}
+
+.btn-reject:hover {
+    background: #ef4444;
+    color: white;
+}
+
+/* Request Status Card styling */
+.status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.status-target-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.status-badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+}
+
+.status-badge.pending {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.status-badge.accepted {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.status-badge.rejected {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+/* Empty Friends States */
+.friends-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: rgba(255, 255, 255, 0.4);
+    font-family: "Quicksand", sans-serif;
+    font-size: 14px;
+    gap: 15px;
+    text-align: center;
+    padding: 40px 20px 20px;
+}
+
+.friends-empty-state svg {
+    opacity: 0.3;
+    color: #ffffff;
+}
+
+/* Add Friends Buttons layout (Normal vs Empty) */
+.add-friends-btn {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-family: "Quicksand", sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 10;
+    outline: none;
+}
+
+.add-friends-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.5);
+}
+
+.friends-empty-state .add-friends-btn {
+    position: static;
+    padding: 12px 24px;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+/* Modal success message styling */
+.success-msg {
+    color: #34d399;
+    font-size: 12px;
+    margin-top: 5px;
+    min-height: 18px;
+}
+
+/* Responsive adjust for mobile */
+@media (max-width: 768px) {
+    .friends-menu-container {
+        left: 0;
+        top: 0;
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        z-index: 2000;
+    }
+}

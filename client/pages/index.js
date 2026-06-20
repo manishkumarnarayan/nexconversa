@@ -1,12 +1,13 @@
 import { auth, db } from "/client/firebase/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import { collection, getDocs, query, onSnapshot, orderBy, where} from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { collection, getDocs, query, onSnapshot, orderBy, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { displayChats } from "/client/components/chat-list/displaychats.js";
 import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
 import { displaynewmessage } from "/client/components/messages/displaynewmessages.js"
 import { getUsers } from '/client/components/messages/getusers.js'
 import { initAddChats } from "/client/components/chat/addChats.js";
+import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat } from "/client/components/chat/friendsService.js";
 document.addEventListener("DOMContentLoaded", () => {
     onAuthStateChanged(auth, async (user) => {
         if (!user) {
@@ -14,10 +15,414 @@ document.addEventListener("DOMContentLoaded", () => {
             window.location.href = "/client/pages/loginpage/loginpage.html";
             return;
         }
-        const pfp = (await getDocs(query(collection(db, "users"), where("uid", "==", user.uid)))).docs[0].data().pfp
+        const userSnapshot = await getDocs(query(collection(db, "users"), where("uid", "==", user.uid)));
+        const currentUserData = userSnapshot.docs[0].data();
+        const currentUserInfo = {
+            uid: currentUserData.uid,
+            username: currentUserData.username,
+            fullName: currentUserData.fullName
+        };
+        const pfp = currentUserData.pfp;
         document.getElementById("profile-pic").src = pfp;
         displayChats(user.uid);
         initAddChats(user);
+
+        // Friends Feature Integration
+        const friendsBtn = document.getElementById("friends-btn");
+        const friendsMenu = document.getElementById("friends-menu");
+        const closeFriendsMenuBtn = document.getElementById("close-friends-menu-btn");
+        let isFriendsMenuOpen = false;
+
+        friendsBtn.addEventListener("click", () => {
+            if (isFriendsMenuOpen) {
+                friendsMenu.style.display = "none";
+                isFriendsMenuOpen = false;
+            } else {
+                friendsMenu.style.display = "flex";
+                isFriendsMenuOpen = true;
+            }
+        });
+
+        closeFriendsMenuBtn.addEventListener("click", () => {
+            friendsMenu.style.display = "none";
+            isFriendsMenuOpen = false;
+        });
+
+        // friendsBtn.addEventListener("mouseenter", () => {
+        //     console.log("friendsBtn mouseenter");
+        //     overFriendsBtn = true;
+        //     friendsMenu.style.display = "flex";
+        // });
+
+        
+        // friendsBtn.addEventListener("mouseleave", () => {
+        //     console.log("friendsBtn mouseleave");
+        //     overFriendsBtn = false;
+        //     setTimeout(() => {
+        //         if (!overFriendsBtn && !overFriendsMenu) {
+        //             console.log("fri");
+        //             friendsMenu.style.display = "none";
+        //         }
+        //     }, 1000);
+        // });
+        
+        // friendsMenu.addEventListener("mouseenter", () => {
+        //     console.log("friendsMenu mouseenter");
+        //     overFriendsMenu = true;
+        // });
+
+        // friendsMenu.addEventListener("mouseleave", () => {
+        //     overFriendsMenu = false;
+        //     console.log("friendsMenu mouseleave");
+        //     console.log("overFriendsBtn", overFriendsBtn);
+        //     console.log("overFriendsMenu", overFriendsMenu);
+        //     if (!overFriendsBtn && !overFriendsMenu) {
+        //         friendsMenu.style.display = "none";
+        //     }
+        // });
+
+        // Tab Switching Logic
+        const tabFriends = document.getElementById("tab-friends");
+        const tabRequests = document.getElementById("tab-requests");
+        const tabStatus = document.getElementById("tab-status");
+
+        const viewFriends = document.getElementById("view-friends");
+        const viewRequests = document.getElementById("view-requests");
+        const viewStatus = document.getElementById("view-status");
+
+        const switchTab = (activeTabBtn, activeView) => {
+            [tabFriends, tabRequests, tabStatus].forEach(btn => btn.classList.remove("active"));
+            [viewFriends, viewRequests, viewStatus].forEach(view => view.classList.remove("active"));
+            
+            activeTabBtn.classList.add("active");
+            activeView.classList.add("active");
+        };
+
+        tabFriends.addEventListener("click", () => switchTab(tabFriends, viewFriends));
+        tabRequests.addEventListener("click", () => switchTab(tabRequests, viewRequests));
+        tabStatus.addEventListener("click", () => switchTab(tabStatus, viewStatus));
+
+        // Add Friend Modal Logic
+        const addFriendModal = document.getElementById("add-friend-modal");
+        const addFriendsBtn = document.getElementById("add-friends");
+        const friendModalCloseBtn = document.getElementById("friend-modal-close-btn");
+        const addFriendSubmitBtn = document.getElementById("add-friend-submit-btn");
+        const friendUsernameInput = document.getElementById("friend-username-input");
+        const friendMessageInput = document.getElementById("friend-message-input");
+        const friendError = document.getElementById("friend-error");
+        const friendSuccess = document.getElementById("friend-success");
+
+        addFriendsBtn.addEventListener("click", () => {
+            addFriendModal.style.display = "flex";
+            setTimeout(() => {
+                addFriendModal.classList.add("show");
+            }, 10);
+            friendUsernameInput.value = "";
+            friendMessageInput.value = "";
+            friendError.textContent = "";
+            friendSuccess.textContent = "";
+        });
+
+        const hideFriendModal = () => {
+            addFriendModal.classList.remove("show");
+            setTimeout(() => {
+                addFriendModal.style.display = "none";
+            }, 300);
+        };
+
+        friendModalCloseBtn.addEventListener("click", hideFriendModal);
+        window.addEventListener("click", (e) => {
+            if (e.target === addFriendModal) {
+                hideFriendModal();
+            }
+        });
+
+        addFriendSubmitBtn.addEventListener("click", async () => {
+            friendError.textContent = "";
+            friendSuccess.textContent = "";
+            
+            const targetUsername = friendUsernameInput.value.trim();
+            const message = friendMessageInput.value.trim();
+
+            if (!targetUsername) {
+                friendError.textContent = "Please enter a username.";
+                return;
+            }
+
+            addFriendSubmitBtn.disabled = true;
+            addFriendSubmitBtn.textContent = "Sending...";
+
+            try {
+                await sendFriendRequest(currentUserInfo, targetUsername, message);
+                friendSuccess.textContent = "Friend request sent successfully!";
+                friendUsernameInput.value = "";
+                friendMessageInput.value = "";
+                setTimeout(hideFriendModal, 1500);
+            } catch (err) {
+                console.error("Error sending friend request:", err);
+                friendError.textContent = err.message || "An error occurred.";
+            } finally {
+                addFriendSubmitBtn.disabled = false;
+                addFriendSubmitBtn.textContent = "Send Friend Request";
+            }
+        });
+
+        // Search Friends Filter
+        const friendsSearchInput = document.getElementById("friends-search-input");
+        friendsSearchInput.addEventListener("input", () => {
+            renderFriendsList(currentFriends);
+        });
+
+        // State variables
+        let currentFriends = [];
+        const resolvedUserCache = {};
+
+        // Render Functions
+        const friendsListContainer = document.getElementById("friends-list-container");
+        const viewFriendsDiv = document.getElementById("view-friends");
+
+        const renderFriendsList = (friendsToRender) => {
+            friendsListContainer.innerHTML = "";
+            const searchQuery = friendsSearchInput.value.toLowerCase().trim();
+            
+            const filtered = friendsToRender.filter(f => 
+                f.username.toLowerCase().includes(searchQuery) || 
+                f.fullName.toLowerCase().includes(searchQuery)
+            );
+
+            if (filtered.length === 0) {
+                friendsListContainer.className = "friends-empty-state";
+                friendsListContainer.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <p>No friends found.</p>
+                `;
+                friendsListContainer.appendChild(addFriendsBtn);
+            } else {
+                friendsListContainer.className = "friends-list";
+                viewFriendsDiv.appendChild(addFriendsBtn);
+
+                filtered.forEach(friend => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `
+                        <div class="friend-item-row">
+                           <div class="friend-info">
+                               <span class="friend-name">${friend.fullName}</span>
+                               <span class="friend-username">@${friend.username}</span>
+                           </div>
+                           <button class="friend-chat-btn" data-uid="${friend.uid}" data-username="${friend.username}" data-fullname="${friend.fullName}" title="Chat with ${friend.fullName}">
+                               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                               </svg>
+                           </button>
+                        </div>
+                    `;
+
+                    li.querySelector(".friend-chat-btn").addEventListener("click", async (e) => {
+                        e.stopPropagation();
+                        const btn = e.currentTarget;
+                        const targetFriend = {
+                            uid: btn.getAttribute("data-uid"),
+                            username: btn.getAttribute("data-username"),
+                            fullName: btn.getAttribute("data-fullname")
+                        };
+                        try {
+                            btn.disabled = true;
+                            const chatName = await startDirectChat(currentUserInfo, targetFriend);
+                            // Hide friends hover menu
+                            friendsMenu.style.display = "none";
+                            
+                            // Highlight the newly created/opened chat
+                            setTimeout(() => {
+                                const listItems = document.querySelectorAll("#chats-list li");
+                                for (const liItem of listItems) {
+                                    if (liItem.textContent === chatName) {
+                                        liItem.click();
+                                        break;
+                                    }
+                                }
+                            }, 500);
+                        } catch (err) {
+                            console.error("Error starting direct chat:", err);
+                        } finally {
+                            btn.disabled = false;
+                        }
+                    });
+
+                    friendsListContainer.appendChild(li);
+                });
+            }
+        };
+
+        const renderIncomingRequests = (requests) => {
+            const container = document.getElementById("requests-list-container");
+            container.innerHTML = "";
+
+            if (requests.length === 0) {
+                container.className = "friends-empty-state";
+                container.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <line x1="20" y1="8" x2="20" y2="14"></line>
+                        <line x1="23" y1="11" x2="17" y2="11"></line>
+                    </svg>
+                    <p>No pending requests.</p>
+                `;
+            } else {
+                container.className = "requests-list";
+                requests.forEach(req => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `
+                        <div class="request-header">
+                           <div class="request-info">
+                               <span class="request-sender-name">${req.fullName}</span>
+                               <span class="request-sender-username">@${req.username}</span>
+                           </div>
+                        </div>
+                        <div class="request-message">"${req.message}"</div>
+                        <div class="request-actions">
+                           <button class="btn-accept" data-uid="${req.uid}" data-username="${req.username}" data-fullname="${req.fullName}">Accept</button>
+                           <button class="btn-reject" data-uid="${req.uid}" data-username="${req.username}" data-fullname="${req.fullName}">Reject</button>
+                        </div>
+                    `;
+
+                    li.querySelector(".btn-accept").addEventListener("click", async (e) => {
+                        const btn = e.currentTarget;
+                        const requester = {
+                            uid: btn.getAttribute("data-uid"),
+                            username: btn.getAttribute("data-username"),
+                            fullName: btn.getAttribute("data-fullname")
+                        };
+                        try {
+                            btn.disabled = true;
+                            btn.textContent = "Saving...";
+                            await acceptFriendRequest(currentUserInfo, requester);
+                        } catch (err) {
+                            console.error("Error accepting request:", err);
+                        }
+                    });
+
+                    li.querySelector(".btn-reject").addEventListener("click", async (e) => {
+                        const btn = e.currentTarget;
+                        const requester = {
+                            uid: btn.getAttribute("data-uid"),
+                            username: btn.getAttribute("data-username"),
+                            fullName: btn.getAttribute("data-fullname")
+                        };
+                        try {
+                            btn.disabled = true;
+                            btn.textContent = "Saving...";
+                            await rejectFriendRequest(currentUserInfo, requester);
+                        } catch (err) {
+                            console.error("Error rejecting request:", err);
+                        }
+                    });
+
+                    container.appendChild(li);
+                });
+            }
+        };
+
+        const renderSentRequests = (sentReqs) => {
+            const container = document.getElementById("status-list-container");
+            container.innerHTML = "";
+
+            if (sentReqs.length === 0) {
+                container.className = "friends-empty-state";
+                container.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <p>No sent requests.</p>
+                `;
+            } else {
+                container.className = "status-list";
+                const sorted = [...sentReqs].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                sorted.forEach(req => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `
+                        <div class="status-header">
+                           <div class="status-info">
+                               <span class="status-target-name">${req.fullName} (@${req.username})</span>
+                           </div>
+                           <span class="status-badge ${req.status}">${req.status}</span>
+                        </div>
+                        <div class="request-message">"${req.message}"</div>
+                    `;
+                    container.appendChild(li);
+                });
+            }
+        };
+
+        const updateFriendsBadges = (count) => {
+            const sidebarBadge = document.getElementById("friends-badge");
+            const tabBadge = document.getElementById("requests-tab-badge");
+            if (count > 0) {
+                sidebarBadge.style.display = "flex";
+                sidebarBadge.textContent = count;
+                tabBadge.style.display = "inline-block";
+                tabBadge.textContent = count;
+            } else {
+                sidebarBadge.style.display = "none";
+                tabBadge.style.display = "none";
+            }
+        };
+
+        // Listen for real-time updates in the friends subcollection
+        onSnapshot(collection(db, "users", user.uid, "friends"), async (snapshot) => {
+            const newFriendsList = [];
+            let incomingRequests = [];
+            let sentRequests = [];
+
+            snapshot.docs.forEach(docSnap => {
+                const docId = docSnap.id;
+                if (docId === "req") {
+                    incomingRequests = docSnap.data().incomingRequests || [];
+                } else if (docId === "pastReqsent") {
+                    sentRequests = docSnap.data().history || [];
+                } else if (docId !== "pastReq") {
+                    const fData = docSnap.data();
+                    if (fData.reqStatus === "accepted") {
+                        newFriendsList.push(fData);
+                    }
+                }
+            });
+
+            // Resolve friend profile details (username, fullname)
+            const resolvedFriends = [];
+            for (const f of newFriendsList) {
+                if (resolvedUserCache[f.uid]) {
+                    resolvedFriends.push({ ...f, ...resolvedUserCache[f.uid] });
+                } else {
+                    try {
+                        const fUserDoc = await getDoc(doc(db, "users", f.uid));
+                        if (fUserDoc.exists()) {
+                            const fUserData = fUserDoc.data();
+                            resolvedUserCache[f.uid] = {
+                                username: fUserData.username,
+                                fullName: fUserData.fullName
+                            };
+                            resolvedFriends.push({ ...f, ...resolvedUserCache[f.uid] });
+                        }
+                    } catch (err) {
+                        console.error("Error fetching friend info:", err);
+                    }
+                }
+            }
+
+            currentFriends = resolvedFriends;
+            renderFriendsList(currentFriends);
+            renderIncomingRequests(incomingRequests);
+            renderSentRequests(sentRequests);
+            updateFriendsBadges(incomingRequests.length);
+        });
+
         const chatlist = document.getElementById("chats-list")
         const centerScreen = document.querySelector(".center-screen")
         const backBtn = document.getElementById("back-btn")
@@ -36,6 +441,7 @@ document.addEventListener("DOMContentLoaded", () => {
         chatlist.addEventListener("click", async(e) => {
             if (e.target.tagName !== "LI") return
             selectedchat = e.target.innerHTML;
+            selectedchat = selectedchat.replace("&amp;","&")
             let chat = document.querySelectorAll("#chat-name")
             chat.forEach((chat) => {
                 chat.innerHTML = selectedchat;
@@ -65,23 +471,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 document.getElementById("msg-input-bar").classList.add("show");
                 notselected = false
             }
-            const users = await getUsers(await getmid(selectedchat))
-            const memberslist = document.getElementById('members-list')
-            memberslist.innerHTML = ''
-            const getuserdata = async (uid)=>{
-                const q = await getDocs(query(collection(db,'users'),where('uid','==',uid)))
-                return q.docs[0].data()
-            }
-            users.forEach(async (users)=>{
-                const li = document.createElement('li')
-                let data = await getuserdata(users)
-                let username = data.username
-                if (username.length > 10) {
-                    username = username.slice(0,10)+'...'
-                }
-                li.innerHTML = username
-                memberslist.appendChild(li)
-            })
+            // const users = await getUsers(await getmid(selectedchat))
+            // const memberslist = document.getElementById('members-list')
+            // memberslist.innerHTML = ''
+            // const getuserdata = async (uid)=>{
+            //     const q = await getDocs(query(collection(db,'users'),where('uid','==',uid)))
+            //     return q.docs[0].data()
+            // }
+            // users.forEach(async (users)=>{
+            //     const li = document.createElement('li')
+            //     let data = await getuserdata(users)
+            //     let username = data.username
+            //     if (username.length > 10) {
+            //         username = username.slice(0,10)+'...'
+            //     }
+            //     li.innerHTML = username
+            //     memberslist.appendChild(li)
+            // })
         })
 
         if (backBtn && centerScreen) {
