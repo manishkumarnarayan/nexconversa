@@ -5,7 +5,6 @@ import { displayChats } from "/client/components/chat-list/displaychats.js";
 import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
 import { displaynewmessage } from "/client/components/messages/displaynewmessages.js"
-import { getUsers } from '/client/components/messages/getusers.js'
 import { initAddChats } from "/client/components/chat/addChats.js";
 import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat } from "/client/components/chat/friendsService.js";
 document.addEventListener("DOMContentLoaded", () => {
@@ -24,9 +23,11 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         const pfp = currentUserData.pfp;
         document.getElementById("profile-pic").src = pfp;
-        displayChats(user.uid);
         initAddChats(user);
-
+        onSnapshot(doc(db, "users", user.uid), (snapshot) => {
+            document.getElementById('chats-list').innerHTML = ""
+            displayChats(user.uid);
+        })
         // Friends Feature Integration
         const friendsBtn = document.getElementById("friends-btn");
         const friendsMenu = document.getElementById("friends-menu");

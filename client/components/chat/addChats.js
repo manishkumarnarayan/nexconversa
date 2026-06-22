@@ -209,7 +209,7 @@ export function initAddChats(currentUser) {
 
             hideModal();
             // Refresh chats list
-            displayChats(currentUser.uid);
+            // displayChats(currentUser.uid);
         } catch (err) {
             console.error("Error creating group chat:", err);
             searchError.textContent = "Error creating group. Please try again.";

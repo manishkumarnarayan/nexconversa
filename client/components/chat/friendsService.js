@@ -9,10 +9,11 @@ import {
     writeBatch, 
     serverTimestamp, 
     arrayUnion,
-    setDoc
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { displayChats } from "/client/components/chat-list/displaychats.js";
 import { getmid } from "/client/components/messages/getmid.js";
+
+
 // Send a friend request to a target user by username
 export async function sendFriendRequest(currentUserData, targetUsername, message) {
     if (!targetUsername) {
