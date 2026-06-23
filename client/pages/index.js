@@ -6,6 +6,7 @@ import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
 import { displaynewmessage } from "/client/components/messages/displaynewmessages.js"
 import { initAddChats } from "/client/components/chat/addChats.js";
+import { getchatlist,getName,dname, getmidchatlist } from "/client/components/chat-list/getchatlist.js";
 import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat } from "/client/components/chat/friendsService.js";
 document.addEventListener("DOMContentLoaded", () => {
     onAuthStateChanged(auth, async (user) => {
@@ -28,6 +29,18 @@ document.addEventListener("DOMContentLoaded", () => {
             document.getElementById('chats-list').innerHTML = ""
             displayChats(user.uid);
         })
+        let timeout;
+        document.getElementById('search-bar').addEventListener('input',
+            async(e)=>{
+                clearTimeout(timeout)
+
+                timeout = setTimeout(async()=>{
+                    let prefix = e.target.value
+                    document.getElementById('chats-list').innerHTML = ""
+                    await displayChats(user.uid,prefix)
+                },500)
+            }
+        )
         // Friends Feature Integration
         const friendsBtn = document.getElementById("friends-btn");
         const friendsMenu = document.getElementById("friends-menu");
@@ -233,19 +246,32 @@ document.addEventListener("DOMContentLoaded", () => {
                         };
                         try {
                             btn.disabled = true;
-                            const chatName = await startDirectChat(currentUserInfo, targetFriend);
+                            const mid = await startDirectChat(currentUserInfo, targetFriend);
                             // Hide friends hover menu
                             friendsMenu.style.display = "none";
-                            
                             // Highlight the newly created/opened chat
-                            setTimeout(() => {
-                                const listItems = document.querySelectorAll("#chats-list li");
-                                for (const liItem of listItems) {
-                                    if (liItem.textContent === chatName) {
-                                        liItem.click();
-                                        break;
-                                    }
+                            const chatlist = await getchatlist(user.uid)
+                            let chat 
+                            for (const i in chatlist) {
+                                if(mid == getmidchatlist(chatlist[i])){
+                                    chat = chatlist[i]
+                                    break
                                 }
+                            }
+                            document.getElementById('chat-name').innerHTML = dname(chat)
+                            setTimeout(() => {
+                                let temp = onSnapshot(query(collection(db, 'chats', mid, 'messages'), orderBy('timestamp', 'asc')), (snapshot) => {
+                                    document.getElementById('msg-list').innerHTML = ""    
+                                    snapshot.docChanges().forEach((change) => {
+                                        if(change.type === "added"){
+                                            displaynewmessage(change.doc.data(), user.uid)
+                                        }
+                                    })
+                                })
+                                temp = null
+                                document.getElementById("temp").remove();
+                                document.getElementById("msg-header").classList.add("show");
+                                document.getElementById("msg-input-bar").classList.add("show");
                             }, 500);
                         } catch (err) {
                             console.error("Error starting direct chat:", err);
@@ -467,7 +493,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 })
             })
             if(notselected){
-                document.getElementById("temp").remove();
+                if (document.getElementById("temp")) document.getElementById("temp").remove();
                 document.getElementById("msg-header").classList.add("show");
                 document.getElementById("msg-input-bar").classList.add("show");
                 notselected = false

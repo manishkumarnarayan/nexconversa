@@ -55,6 +55,11 @@ body{
     grid-template-rows: 1fr 1fr 10fr 1fr;
 }
 
+#chats{
+    max-height: 100%;
+    scrollbar-width: none;
+    overflow: scroll;
+}
 
 #add-button{
     position: relative;

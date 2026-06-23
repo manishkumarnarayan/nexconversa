@@ -17,7 +17,9 @@ function dname(name) {
         name.lastIndexOf('###dname###')
     ).trim()
 }
-async function displayChats(uid){
+
+async function displayChats(uid,prefix=''){
+    const lenPrefix = prefix.length
     const chatsList = document.getElementById("chats-list");
     if (!chatsList) return;
     chatsList.innerHTML = "";
@@ -28,8 +30,10 @@ async function displayChats(uid){
         if (getType(i) == 'private') {
             name = dname(i)
         }
-        liref.innerHTML = name
-        chatsList.appendChild(liref)
+        if(name.startsWith(prefix) || lenPrefix==0){
+            liref.innerHTML = name
+            chatsList.appendChild(liref)
+        }
     })
 }
 

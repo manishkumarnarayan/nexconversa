@@ -213,8 +213,9 @@ export async function startDirectChat(currentUserData, friendData) {
 
     if (!querySnapshot.empty) {
         // Chat already exists
-        mid = await getmid(directChatName);
+        mid = querySnapshot.docs[0].data().mid;
         console.log("mid:", mid);
+        console.log(querySnapshot.docs[0].data().mid)
     } else {
         // Create new direct chat
         const chatRef = doc(collection(db, "chats"));
@@ -265,5 +266,5 @@ export async function startDirectChat(currentUserData, friendData) {
     // Refresh chats UI
     await displayChats(currentUserData.uid);
 
-    return directChatName;
+    return mid;
 }

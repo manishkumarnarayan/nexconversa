@@ -21,6 +21,13 @@ export function dname(name) {
     ).trim()
 }
 
+export function getmidchatlist(name){
+    return name.slice(
+        name.indexOf('##mid##')+String('##mid##').length,
+        name.lastIndexOf('##mid##')
+    ).trim()
+}
+
 async function getchatlist(uid){
     const chats = await getchats(uid)
     const chatlist = await Promise.all(
@@ -39,10 +46,9 @@ async function getchatlist(uid){
                 chatName += '###dname###' + memName + '###dname###'
             }
             
-            return chatName;
+            return chatName+`##mid## ${chatss} ##mid##`;
         })
     );
-
     return chatlist;
 }
 
