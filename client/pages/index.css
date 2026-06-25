@@ -1752,3 +1752,52 @@ body{
 #setting #dob input:focus::placeholder{
     color: #ffffff57;
 }
+
+#setting #updateBtn{
+    grid-column: 1/7;
+    grid-row: 6/7;
+    width: 100%;
+    align-self: center;
+    justify-self: center;
+    display: grid;
+    grid-template-columns: 50% 1fr 1fr;
+    grid-template-rows: 1fr;
+    align-items: center;
+    align-content: center;
+    justify-content: center;
+}
+#setting #updateBtn button{
+    width: fit-content;
+    height: 100%;
+    align-self: center;
+    justify-self: center;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: rgb(100, 100, 100);
+    border-bottom: 2px solid rgb(46, 46, 46);
+}
+
+#setting #updateBtn #update-btn{
+    grid-column: 2/3;
+    grid-row: 1/2;
+}
+#setting #updateBtn #revert-btn{
+    grid-column: 3/4;
+    grid-row: 1/2;
+    color: #dc2626;
+}
+
+#setting #updateBtn button:hover {
+    border-bottom: 2px solid #fff;
+}
+
+#setting #updateBtn #revert-btn:hover{
+    border-bottom: 2px solid #dc2626;
+}

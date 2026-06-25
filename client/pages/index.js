@@ -26,9 +26,14 @@ document.addEventListener("DOMContentLoaded", () => {
             dobInput.showPicker()
         })
         const inputRef = document.querySelectorAll('#setting input')
+        const updateBtnRef = document.getElementById('update-btn')
+        const revertBtnRef = document.getElementById('revert-btn')
         inputRef.forEach((element)=>{
             element.addEventListener('input',async()=>{
-                console.log(element.id)
+                updateBtnRef.style.color = 'rgb(209, 213, 219)'
+                if (element.value=='') {
+                    updateBtnRef.style.color = 'rgb(100, 100, 100)'
+                }
             })
         })
         const userSnapshot = await getDocs(query(collection(db, "users"), where("uid", "==", user.uid)));
