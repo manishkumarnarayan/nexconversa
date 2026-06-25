@@ -6,7 +6,8 @@ import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
 import { displaynewmessage } from "/client/components/messages/displaynewmessages.js"
 import { initAddChats } from "/client/components/chat/addChats.js";
-import { getchatlist,getName,dname, getmidchatlist } from "/client/components/chat-list/getchatlist.js";
+import { getchatlist,dname, getmidchatlist } from "/client/components/chat-list/getchatlist.js";
+import { getUsername, getfullName, getEmail, getDob } from "/client/components/otherFunctions/getUserData.js";
 import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat } from "/client/components/chat/friendsService.js";
 document.addEventListener("DOMContentLoaded", () => {
     onAuthStateChanged(auth, async (user) => {
@@ -15,6 +16,21 @@ document.addEventListener("DOMContentLoaded", () => {
             window.location.href = "/client/pages/loginpage/loginpage.html";
             return;
         }
+        document.getElementById('username-input').placeholder = await getUsername(user.uid)
+        document.getElementById('full-name-input').placeholder = await getfullName(user.uid)
+        document.getElementById('email-input').placeholder = await getEmail(user.uid)
+        const dobTimestamp = await getDob(user.uid)
+        const dobInput = document.getElementById('dob-input')
+        dobInput.value = dobTimestamp
+        dobInput.addEventListener('focus',async()=>{
+            dobInput.showPicker()
+        })
+        const inputRef = document.querySelectorAll('#setting input')
+        inputRef.forEach((element)=>{
+            element.addEventListener('input',async()=>{
+                console.log(element.id)
+            })
+        })
         const userSnapshot = await getDocs(query(collection(db, "users"), where("uid", "==", user.uid)));
         const currentUserData = userSnapshot.docs[0].data();
         const currentUserInfo = {
@@ -23,7 +39,11 @@ document.addEventListener("DOMContentLoaded", () => {
             fullName: currentUserData.fullName
         };
         const pfp = currentUserData.pfp;
-        document.getElementById("profile-pic").src = pfp;
+        const profilePic = document.querySelectorAll('#profile-pic')
+        profilePic.forEach((element)=>{
+            element.src = pfp
+        })
+        // document.getElementById("profile-pic").src = pfp;
         initAddChats(user);
         onSnapshot(doc(db, "users", user.uid), (snapshot) => {
             document.getElementById('chats-list').innerHTML = ""
