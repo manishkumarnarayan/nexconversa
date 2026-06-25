@@ -9,6 +9,7 @@ import { initAddChats } from "/client/components/chat/addChats.js";
 import { getchatlist,dname, getmidchatlist } from "/client/components/chat-list/getchatlist.js";
 import { getUsername, getfullName, getEmail, getDob } from "/client/components/otherFunctions/getUserData.js";
 import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat } from "/client/components/chat/friendsService.js";
+import { updateUsername, updateFullName, updateUserEmail, updateDob } from "/client/components/otherFunctions/updateUserProfile.js";
 document.addEventListener("DOMContentLoaded", () => {
     onAuthStateChanged(auth, async (user) => {
         if (!user) {
@@ -16,9 +17,12 @@ document.addEventListener("DOMContentLoaded", () => {
             window.location.href = "/client/pages/loginpage/loginpage.html";
             return;
         }
-        document.getElementById('username-input').placeholder = await getUsername(user.uid)
-        document.getElementById('full-name-input').placeholder = await getfullName(user.uid)
-        document.getElementById('email-input').placeholder = await getEmail(user.uid)
+        const usernameInput = document.getElementById('username-input')
+        const fullNameInput = document.getElementById('full-name-input')
+        const emailInput = document.getElementById('email-input')
+        usernameInput.placeholder = await getUsername(user.uid)
+        fullNameInput.placeholder = await getfullName(user.uid)
+        emailInput.placeholder = await getEmail(user.uid)
         const dobTimestamp = await getDob(user.uid)
         const dobInput = document.getElementById('dob-input')
         dobInput.value = dobTimestamp
@@ -28,13 +32,55 @@ document.addEventListener("DOMContentLoaded", () => {
         const inputRef = document.querySelectorAll('#setting input')
         const updateBtnRef = document.getElementById('update-btn')
         const revertBtnRef = document.getElementById('revert-btn')
+        let doUpdate = false
         inputRef.forEach((element)=>{
             element.addEventListener('input',async()=>{
                 updateBtnRef.style.color = 'rgb(209, 213, 219)'
-                if (element.value=='') {
+                doUpdate = true
+                if (element.value=='' || element.value == element.placeholder || element.value == dobTimestamp) {
                     updateBtnRef.style.color = 'rgb(100, 100, 100)'
+                    doUpdate = false
                 }
             })
+        })
+        updateBtnRef.addEventListener('click',async()=>{
+            if(doUpdate){
+                inputRef.forEach((element)=>{
+                    if(element.value!='' && element.value!=element.placeholder && element.value!=dobTimestamp){
+                        if(element==usernameInput){
+                            updateUsername(user.uid, element.value)
+                            usernameInput.placeholder = element.value
+                            element.value = ''
+                        }
+                        if(element==fullNameInput){
+                            updateFullName(user.uid, element.value)
+                            fullNameInput.placeholder = element.value
+                            element.value = ''
+                        }
+                        if(element==emailInput){
+                            updateUserEmail(user.uid, element.value)
+                            emailInput.placeholder = element.value
+                            element.value = ''
+                        }
+                        if(element==dobInput){
+                            updateDob(user.uid, element.value)
+                            dobInput.value = element.value
+                        }
+                    }
+                })
+                doUpdate = false
+                updateBtnRef.style.color = 'rgb(100, 100, 100)'
+            }
+        })
+        revertBtnRef.addEventListener('click',async()=>{
+            inputRef.forEach((element)=>{
+                element.value = ''
+                if(element==dobInput){
+                    element.value = dobTimestamp
+                }
+            })
+            doUpdate = false
+            updateBtnRef.style.color = 'rgb(100, 100, 100)'
         })
         const userSnapshot = await getDocs(query(collection(db, "users"), where("uid", "==", user.uid)));
         const currentUserData = userSnapshot.docs[0].data();

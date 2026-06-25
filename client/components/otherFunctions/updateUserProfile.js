@@ -2,7 +2,9 @@ import { db,
          auth } 
     from "/client/firebase/firebase.js";
 import { doc, 
-         updateDoc } 
+         updateDoc,
+         Timestamp
+        } 
     from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { updateEmail } 
     from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
@@ -21,7 +23,7 @@ async function updateFullName(uid, fullName){
     })
 }
 
-async function updateEmail(uid, email){
+async function updateUserEmail(uid, email){
     const userRef = doc(db, "users", uid)
     await updateDoc(userRef, {
         email: email
@@ -30,9 +32,10 @@ async function updateEmail(uid, email){
 }
 
 async function updateDob(uid, dob){
+    let ts = Timestamp.fromDate(new Date(dob))
     const userRef = doc(db, "users", uid)
     await updateDoc(userRef, {
-        dob: dob
+        dob: ts
     })
 }
 
@@ -43,5 +46,5 @@ async function updatePfp(uid, pfp){
     })
 }
 
-export { updateUsername, updateFullName, updateEmail, updateDob, updatePfp }
+export { updateUsername, updateFullName, updateUserEmail, updateDob, updatePfp }
 

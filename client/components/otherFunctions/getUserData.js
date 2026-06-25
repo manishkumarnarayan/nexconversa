@@ -28,6 +28,7 @@ export async function getEmail(uid) {
 }
 
 export function getDateFromTimestamp(timestamp) {
+    console.log(timestamp)
     let month = timestamp.toDate().getMonth()+1
     let date = timestamp.toDate().getDate()
     if(month<10){
