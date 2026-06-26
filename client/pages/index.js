@@ -1,6 +1,6 @@
 import { auth, db } from "/client/firebase/firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import { collection, getDocs, query, onSnapshot, orderBy, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { collection, getDocs, query, onSnapshot, orderBy, where, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { displayChats } from "/client/components/chat-list/displaychats.js";
 import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
@@ -16,6 +16,16 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!user) {
             window.location.href = "/client/pages/loginpage/loginpage.html";
             return;
+        }
+        const userRef = doc(db, "users", user.uid)
+        const userReff = query(collection(db, "users"), where("uid", "==", user.uid))
+        const userS = await getDocs(userReff)
+        const userData = userS.docs[0].data()
+        const email = userData.email
+        if (email == user.email) {
+            await updateDoc(userRef, {
+                email: email
+            })
         }
         const usernameInput = document.getElementById('username-input')
         const fullNameInput = document.getElementById('full-name-input')

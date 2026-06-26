@@ -64,9 +64,6 @@ async function isEmailUpdated(email){
             auth.currentUser.reload()
             console.log(auth.currentUser.email == email)
             if(auth.currentUser.email == email){
-                await updateDoc(userRef, {
-                    email: email
-                })
                 clearInterval(intervalId)
                 resolve(true)
             }
