@@ -1838,3 +1838,124 @@ body{
     font-weight: 300;
     color: #d1d5db;
 }
+
+.verification-container{
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.verification-box{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2001;
+}
+
+.verification-container p{
+    width: fit-content;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: "Montserrat", sans-serif;
+    font-size: 10px;
+    font-weight: 300;
+    color: #d1d5db;
+}
+
+.verification-container input{
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    background: transparent;
+    border: none;
+    outline: none;
+    width: fit-content;
+    text-align: center;
+    color: #d1d5db;
+    border-bottom: 2px solid rgb(46, 46, 46);
+}
+
+.verification-container input:focus{
+    text-align: left;
+    border-bottom: 2px solid #fff;
+}
+
+.verification-container button{
+    width: fit-content;
+    align-self: center;
+    justify-self: center;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: rgb(100, 100, 100);
+    margin-top: 10px;
+    border: 2px solid rgb(46, 46, 46);
+    border-radius: 5px;
+}
+
+.verification-container button:hover{
+    background-color: rgb(46, 46, 46);
+    color: #fff;
+}
+
+.verification-container #btn-box{
+    width: fit-content;
+    align-self: center;
+    justify-self: center;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    gap: 10px;
+}
+
+.verification-container #btn-box #cancel-btn:hover{
+    color : #dc2626;
+}
+
+.verification-container #error-box{
+    color: #dc2626;
+    font-size: 10px;
+    font-family: "Montserrat", sans-serif;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.verification-email-timer{
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2002;
+}

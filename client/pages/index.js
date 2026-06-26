@@ -10,10 +10,10 @@ import { getchatlist,dname, getmidchatlist } from "/client/components/chat-list/
 import { getUsername, getfullName, getEmail, getDob } from "/client/components/otherFunctions/getUserData.js";
 import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat } from "/client/components/chat/friendsService.js";
 import { updateUsername, updateFullName, updateUserEmail, updateDob } from "/client/components/otherFunctions/updateUserProfile.js";
+
 document.addEventListener("DOMContentLoaded", () => {
     onAuthStateChanged(auth, async (user) => {
         if (!user) {
-            alert("sign-in first");
             window.location.href = "/client/pages/loginpage/loginpage.html";
             return;
         }
@@ -35,6 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
         let doUpdate = false
         inputRef.forEach((element)=>{
             element.addEventListener('input',async()=>{
+                if(element==usernameInput){
+                    element.value = element.value.toLowerCase()
+                }
                 updateBtnRef.style.color = 'rgb(209, 213, 219)'
                 doUpdate = true
                 if (element.value=='' || element.value == element.placeholder || element.value == dobTimestamp) {
@@ -49,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     if(element.value!='' && element.value!=element.placeholder && element.value!=dobTimestamp){
                         if(element==usernameInput){
                             updateUsername(user.uid, element.value)
-                            usernameInput.placeholder = element.value
+                            // usernameInput.placeholder = element.value
                             element.value = ''
                         }
                         if(element==fullNameInput){
@@ -57,14 +60,14 @@ document.addEventListener("DOMContentLoaded", () => {
                             fullNameInput.placeholder = element.value
                             element.value = ''
                         }
+                        if(element==dobInput){
+                            updateDob(user.uid, element.value)
+                            dobInput.value = element.value
+                        }
                         if(element==emailInput){
                             updateUserEmail(user.uid, element.value)
                             emailInput.placeholder = element.value
                             element.value = ''
-                        }
-                        if(element==dobInput){
-                            updateDob(user.uid, element.value)
-                            dobInput.value = element.value
                         }
                     }
                 })

@@ -169,6 +169,25 @@
             </div> -->
         </div>
     </div>
+    <div class="verification-container" id="verification-container">
+        <div class="verification-box" id="verification-box">
+            <p id="message">To change your email address or username,<br>you need to enter your password</p>
+            <input type="password" id="passwordVerification" placeholder="Enter your password">
+            <p id="error-box"></p>
+            <div id="btn-box">
+                <button id="cancel-btn">Cancel</button>
+                <button id="verification-btn">Verify</button>
+            </div>
+        </div>
+        <div class="verification-email-timer" id="verification-email-timer">
+            <p id="message">Verification Email sent <br> Check spam if it's not in inbox</p>
+            <p id="time">0</p>
+            <div id="btn-box">
+                <button id="resend-email-btn">Resend</button>
+                <button id="cancel-btn">Cancel</button>
+            </div>
+        </div>
+    </div>
     <div id="add-chat-modal" class="modal-overlay">
         <div class="modal-content">
             <button id="modal-close-btn" class="modal-close-btn" aria-label="Close modal">&times;</button>
