@@ -20,7 +20,7 @@ async function addUser(user) {
         email: user.email,
         uid: user.uid,
         access: "user",
-        friends : ["none"]
+        friends : ["none"],
     });
 }
 
@@ -32,9 +32,11 @@ function signinGoogle(){
         if (result._tokenResponse.isNewUser){
             addUser(user);
         }
-        setTimeout(() => {
-            window.location.href = "client/pages/index.html";
-        }, 1000);
+        else{
+            setTimeout(() => {
+                window.location.href = "client/pages/index.html";
+            }, 1000);
+        }
     })
     .catch((error) => {
         const errorCode = error.code;

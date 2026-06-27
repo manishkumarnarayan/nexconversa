@@ -6,6 +6,9 @@ import { doc,
          Timestamp,
          query,
          where,
+         getDocs,
+         getDoc,
+         arrayUnion,
          collection
         } 
     from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
@@ -16,14 +19,41 @@ import { verifyBeforeUpdateEmail,
 import {verifyUser} from "/client/components/otherFunctions/verifyUser.js"
 
 async function updateUsername(uid, username){
+    const forbiddenCharaters = [' ','@','#','$','%','^','&','*','(',')','-','+','=','{','}','[',']','|','\\','<','>',',','/', '?', '!']
+    const hasForbiddenCharater = forbiddenCharaters.some((char) => username.includes(char))
+    if(hasForbiddenCharater){
+        document.getElementById('Msg').innerHTML = `Username can't have spaces or any special characters except dot ( . ) and underscore ( _ )!`
+        document.getElementById('Msg').style.color = 'red'
+        setTimeout(() => {
+            document.getElementById('Msg').innerHTML = ""
+        }, 10000)
+        return
+    }
     const userRef = doc(db, "users", uid)
+    const usernameRef = doc( db, 'usernames', uid)
     const ref = query(collection(db, "users"), where("username", "==", username))
     const snapshot = await getDocs(ref)
+    const usernameSnapshot = await getDoc(usernameRef)
+    const oldUsername = usernameSnapshot.data().username
+    console.log(oldUsername)
     const usernameInput = document.getElementById('username-input')
     document.getElementById('Msg').innerHTML = ""
     if(snapshot.empty){
         await updateDoc(userRef, {
-            username: username
+            username: username,
+            usernameChangeLogs: arrayUnion({
+                oldUsername: oldUsername,
+                newUsername: username,
+                timestamp: Timestamp.now()
+            })
+        })
+        await updateDoc(usernameRef, {
+            username: username,
+            logs: arrayUnion({
+                oldUsername: oldUsername,
+                newUsername: username,
+                timestamp: Timestamp.now()
+            })
         })
         usernameInput.placeholder = username
         document.getElementById('Msg').innerHTML = "Username updated successfully"

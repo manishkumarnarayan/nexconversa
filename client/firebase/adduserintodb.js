@@ -15,7 +15,8 @@ async function addUser(usernamei,name,pfp_url,emaili,uidi,dob) {
         uid: uidi,
         access: "user",
         friends : ["none"],
-        dob : ts
+        dob : ts,
+        timeJoined : Timestamp.now()
     });
 }
 
