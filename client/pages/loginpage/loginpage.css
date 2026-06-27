@@ -23,6 +23,10 @@ body{
     transition: all 0.3s ease-in-out;
 }
 
+input::-ms-reveal, input::-webkit-password-reveal{
+    filter: invert();
+}
+
 .login-container:hover{
     box-shadow: 0 0 70px rgb(255, 255, 255, 0.2);
 }
@@ -36,6 +40,8 @@ body{
     border-radius: 10px;
     background-color: #0b0c0f;;
 }
+
+
 
 .login-container button{
     background-color: #0b0c0f;

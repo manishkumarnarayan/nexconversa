@@ -10,7 +10,6 @@ import { doc,
         } 
     from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { verifyBeforeUpdateEmail,
-    updateEmail
         } 
     from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 

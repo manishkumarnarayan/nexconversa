@@ -202,20 +202,17 @@ export async function rejectFriendRequest(currentUserData, requesterData) {
 // Start direct chat or select existing direct chat
 export async function startDirectChat(currentUserData, friendData) {
     // Generate sorted direct chat name: e.g., @alice & @bob
-    const names = [`@${currentUserData.username}`, `@${friendData.username}`].sort();
+    const names = [`@${currentUserData.uid}`, `@${friendData.uid}`].sort();
     const directChatName = `${names[0]} & ${names[1]}`;
 
     // 1. Query if chat already exists
     const chatQuery = query(collection(db, "chats"), where("name", "==", directChatName));
     const querySnapshot = await getDocs(chatQuery);
-    console.log("querySnapshot:", querySnapshot);
     let mid;
 
     if (!querySnapshot.empty) {
         // Chat already exists
         mid = querySnapshot.docs[0].data().mid;
-        console.log("mid:", mid);
-        console.log(querySnapshot.docs[0].data().mid)
     } else {
         // Create new direct chat
         const chatRef = doc(collection(db, "chats"));
@@ -262,9 +259,6 @@ export async function startDirectChat(currentUserData, friendData) {
 
         await batch.commit();
     }
-
-    // Refresh chats UI
-    await displayChats(currentUserData.uid);
 
     return mid;
 }

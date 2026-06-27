@@ -1,0 +1,121 @@
+body{
+    font-family: "Montserrat", sans-serif;
+    background-color: #0b0c0f;
+    color: #e8eaf0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.login-container{
+    display: flex;
+    width: 40vh;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    border-radius: 5px;
+    border-block: #0d0a0a;
+    box-shadow: 0 0 50px rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    transition: all 0.3s ease-in-out;
+}
+
+input::-ms-reveal, input::-webkit-password-reveal{
+    filter: invert();
+}
+
+.login-container:hover{
+    box-shadow: 0 0 70px rgb(255, 255, 255, 0.2);
+}
+.login-container input{
+    padding: 10px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+    border: 1px solid #ffffff98;
+    color: #ffffff;
+    border-radius: 10px;
+    background-color: #0b0c0f;;
+}
+
+
+
+.login-container button{
+    background-color: #0b0c0f;
+    color: #ffffff;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ffffff;
+    outline: none;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    width: 100%;
+}
+.login-container button:hover{
+    background-color: #e8eaf0;
+    color: #0b0c0f;
+    box-shadow: 0 0 10px rgb(255, 255, 255);
+}
+.login-container button#login-btn{
+    width: 100%;
+    align-self: center;
+}
+.login-container button#google-btn{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    align-self: center;
+    gap: 10px;
+}
+.login-container button#google-btn svg{
+    width: 100%;
+    height: 25px;
+}
+.login-container p{
+    margin: 5px
+}
+
+.login-container p a{
+    text-decoration: none;
+    color: #ffffffd5;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+}
+
+.login-container p a:hover{
+    text-decoration: underline;
+}
+
+.sep{
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: #929292;
+    margin: 5px 0;
+}
+
+.sep::before,
+.sep::after{
+    content: "";
+    flex: 1;
+    border-bottom: 3px solid #929292;
+}
+.sep:not(:empty)::before{
+    margin-right: 10px;
+}
+
+.sep:not(:empty)::after{
+    margin-left: 10px;
+}
+
+@media (max-width: 480px) {
+    .login-container {
+        width: 85%;
+        max-width: 360px;
+        padding: 25px 20px;
+        box-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
+    }
+}

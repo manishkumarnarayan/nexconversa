@@ -1,5 +1,5 @@
 import { auth, db } from "/client/firebase/firebase.js";
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+import { onAuthStateChanged,signOut } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import { collection, getDocs, query, onSnapshot, orderBy, where, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { displayChats } from "/client/components/chat-list/displaychats.js";
 import { getmid } from "/client/components/messages/getmid.js";
@@ -125,6 +125,18 @@ document.addEventListener("DOMContentLoaded", () => {
                 },500)
             }
         )
+
+        document.getElementById('profile').addEventListener('click',()=>{
+            document.getElementById('profile').classList.toggle('active')
+            document.getElementById('profile-setting').classList.toggle('show')
+        })
+        document.getElementById('close-profile-setting-btn').addEventListener('click',async()=>{
+            document.getElementById('profile').classList.toggle('active')
+            document.getElementById('profile-setting').classList.toggle('show')
+        })
+        document.getElementById('logout-btn').addEventListener('click',async()=>{
+            signOut(auth)
+        })
         // Friends Feature Integration
         const friendsBtn = document.getElementById("friends-btn");
         const friendsMenu = document.getElementById("friends-menu");
@@ -342,21 +354,12 @@ document.addEventListener("DOMContentLoaded", () => {
                                     break
                                 }
                             }
-                            document.getElementById('chat-name').innerHTML = dname(chat)
-                            setTimeout(() => {
-                                let temp = onSnapshot(query(collection(db, 'chats', mid, 'messages'), orderBy('timestamp', 'asc')), (snapshot) => {
-                                    document.getElementById('msg-list').innerHTML = ""    
-                                    snapshot.docChanges().forEach((change) => {
-                                        if(change.type === "added"){
-                                            displaynewmessage(change.doc.data(), user.uid)
-                                        }
-                                    })
-                                })
-                                temp = null
-                                document.getElementById("temp").remove();
-                                document.getElementById("msg-header").classList.add("show");
-                                document.getElementById("msg-input-bar").classList.add("show");
-                            }, 500);
+                            let list = document.querySelectorAll('#chats-list li')
+                            list.forEach(item => {
+                                if(item.textContent == dname(chat)){
+                                    item.click()
+                                }
+                            })
                         } catch (err) {
                             console.error("Error starting direct chat:", err);
                         } finally {
