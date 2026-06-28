@@ -763,6 +763,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let unsubscribe = null;
         let notselected = true
         chatlist.addEventListener("click", async(e) => {
+            let mid = e.target.getAttribute('mid')
             if (e.target.tagName !== "LI") return
             selectedchat = e.target.innerHTML;
             selectedchat = selectedchat.replace("&amp;","&")
@@ -779,13 +780,24 @@ document.addEventListener("DOMContentLoaded", () => {
                 centerScreen.classList.add("show-messages");
             }
 
+            document.getElementById("chat-setting-menu")?.classList.remove("show");
+            document.getElementById("chat-setting-backdrop")?.classList.remove("show");
+            document.getElementById("chat-setting-backdrop")?.setAttribute("aria-hidden", "true");
+
+            if (window.matchMedia("(max-width: 768px)").matches) {
+                document.getElementById("profile-setting")?.classList.remove("show");
+                document.getElementById("profile")?.classList.remove("active");
+                friendsMenu.style.display = "none";
+                isFriendsMenuOpen = false;
+            }
+
             if(unsubscribe){
                 unsubscribe()
             }
-            unsubscribe = onSnapshot(query(collection(db, 'chats', String(await getmid(selectedchat)), 'messages'), orderBy('timestamp', 'asc')), (snapshot) => {
-                snapshot.docChanges().forEach((change) => {
+            unsubscribe = onSnapshot(query(collection(db, 'chats',mid, 'messages'), orderBy('timestamp', 'asc')), (snapshot) => {
+                snapshot.docChanges().forEach(async (change) => {
                     if(change.type === "added"){
-                        displaynewmessage(change.doc, user.uid)
+                        displaynewmessage(change.doc, user.uid, mid)
                     }
                 })
             })
@@ -848,6 +860,47 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const chatname = document.getElementById("chat-name")
         const chatsettingmenu = document.getElementById("chat-setting-menu")
+        const chatSettingBackdrop = document.getElementById("chat-setting-backdrop")
+
+        const closeChatSettingMenu = () => {
+            chatsettingmenu.classList.remove("show");
+            chatSettingBackdrop?.classList.remove("show");
+            chatSettingBackdrop?.setAttribute("aria-hidden", "true");
+        };
+
+        const openChatSettingMenu = () => {
+            chatsettingmenu.classList.add("show");
+            if (window.matchMedia("(max-width: 768px)").matches) {
+                chatSettingBackdrop?.classList.add("show");
+                chatSettingBackdrop?.setAttribute("aria-hidden", "false");
+            }
+        };
+
+        const appendChatSettingHeader = (menu) => {
+            const header = document.createElement("div");
+            header.className = "chat-setting-menu-header";
+            header.innerHTML = `
+                <div class="chat-setting-menu-handle" aria-hidden="true"></div>
+                <button type="button" class="chat-setting-close-btn" aria-label="Close settings">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            `;
+            header.querySelector(".chat-setting-close-btn").addEventListener("click", (e) => {
+                e.stopPropagation();
+                closeChatSettingMenu();
+            });
+            menu.appendChild(header);
+        };
+
+        if (backBtn) {
+            backBtn.addEventListener("click", closeChatSettingMenu);
+        }
+
+        chatSettingBackdrop?.addEventListener("click", closeChatSettingMenu);
+
         let overName = false;
         let overMenu = false;
 
@@ -915,7 +968,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 selectedchat = null;
                 if (unsubscribe) unsubscribe();
                 notselected = true;
-                chatsettingmenu.classList.remove("show");
+                closeChatSettingMenu();
                 showToast("Group chat deleted.", "success");
             } catch (err) {
                 showToast("Error deleting group chat: " + err.message, "error");
@@ -1064,17 +1117,20 @@ document.addEventListener("DOMContentLoaded", () => {
             const mid = await getmid(chatNameValue);
             if (!mid) {
                 menu.innerHTML = `<p style="padding: 10px; font-size: 14px;">Error loading settings</p>`;
+                appendChatSettingHeader(menu);
                 return;
             }
 
             const chatDoc = await getDoc(doc(db, "chats", mid));
             if (!chatDoc.exists()) {
                 menu.innerHTML = `<p style="padding: 10px; font-size: 14px;">Chat does not exist</p>`;
+                appendChatSettingHeader(menu);
                 return;
             }
 
             const chatData = chatDoc.data();
             menu.innerHTML = "";
+            appendChatSettingHeader(menu);
 
             const titleDiv = document.createElement("div");
             titleDiv.className = "menu-title";
@@ -1145,7 +1201,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (await showConfirm({ title: "Request Chat Deletion", message: "This will send a deletion request to the other user. The chat will only be deleted once they accept.", confirmText: "Send Request", type: "warning" })) {
                         try {
                             await postSystemMessage(mid, "delete_request", null, "delete_request");
-                            chatsettingmenu.classList.remove("show");
+                            closeChatSettingMenu();
                         } catch (err) {
                             showToast(err.message || "Error request delete.", "error");
                         }
@@ -1171,7 +1227,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             selectedchat = null;
                             if (unsubscribe) unsubscribe();
                             notselected = true;
-                            chatsettingmenu.classList.remove("show");
+                            closeChatSettingMenu();
                         } catch (err) {
                             showToast(err.message || "Error blocking user.", "error");
                         }
@@ -1239,7 +1295,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         try {
                             await postSystemMessage(mid, "admin_request", null, "admin_request");
                             showToast("Admin request sent.", "success");
-                            chatsettingmenu.classList.remove("show");
+                            closeChatSettingMenu();
                         } catch (err) {
                             showToast(err.message || "Error requesting admin.", "error");
                         }
@@ -1284,7 +1340,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                             await postSystemMessage(mid, "add_member_request", targetUid, "add_member_request");
                             showToast("Member addition request sent.", "success");
-                            chatsettingmenu.classList.remove("show");
+                            closeChatSettingMenu();
                         } catch (err) {
                             showToast(err.message || "Error requesting addition.", "error");
                         }
@@ -1341,7 +1397,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             });
                             await postSystemMessage(mid, "member_joined", targetUid, "member_joined");
                             showToast("Member added successfully!", "success");
-                            chatsettingmenu.classList.remove("show");
+                            closeChatSettingMenu();
                         } catch (err) {
                             showToast(err.message || "Error adding member.", "error");
                         }
@@ -1386,7 +1442,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             selectedchat = null;
                             if (unsubscribe) unsubscribe();
                             notselected = true;
-                            chatsettingmenu.classList.remove("show");
+                            closeChatSettingMenu();
                         } catch (err) {
                             showToast(err.message || "Error leaving group.", "error");
                         }
@@ -1418,9 +1474,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         chatname.addEventListener("click", (e) => {
             e.stopPropagation();
-            const isShown = chatsettingmenu.classList.toggle("show");
-            if (isShown) {
+            const willOpen = !chatsettingmenu.classList.contains("show");
+            if (willOpen) {
+                openChatSettingMenu();
                 renderChatSettings(selectedchat, user.uid);
+            } else {
+                closeChatSettingMenu();
             }
         });
 
@@ -1431,8 +1490,9 @@ document.addEventListener("DOMContentLoaded", () => {
         document.addEventListener("click", (e) => {
             if (!chatsettingmenu.contains(e.target) && 
                 !chatname.contains(e.target) && 
-                !e.target.closest(".member-actions-modal")) {
-                chatsettingmenu.classList.remove("show");
+                !e.target.closest(".member-actions-modal") &&
+                e.target !== chatSettingBackdrop) {
+                closeChatSettingMenu();
             }
         });
     })

@@ -465,6 +465,49 @@ body{
     text-transform: capitalize;
 }
 
+.chat-setting-backdrop {
+    display: none;
+}
+
+.chat-setting-menu-header {
+    display: none;
+}
+
+.chat-setting-menu-handle {
+    width: 36px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-left: 44px;
+}
+
+.chat-setting-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0);
+    border: none;
+    border-radius: 50%;
+    color: #ffffff;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.chat-setting-close-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.chat-setting-close-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
 /* Modal Overlay for Member Options */
 .member-actions-modal {
     position: fixed;
@@ -747,16 +790,6 @@ body{
     background: rgba(255, 255, 255, 0.2);
 }
 
-@media (max-width: 768px) {
-    .chat-setting-menu {
-        width: calc(100% - 40px);
-        left: 20px;
-        right: 20px;
-        top: 60px;
-        max-height: 60dvh;
-    }
-}
-
 #msg-input-bar.show{
     opacity: 1;
 }
@@ -941,6 +974,11 @@ body{
     font-weight: 200;
     z-index: 10;
 }
+.role-dropdown{
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
 /* Mobile responsive styles */
 .back-btn {
     display: none;
@@ -951,6 +989,8 @@ body{
         height: 100dvh;
         width: 100vw;
         overflow: hidden;
+        padding-top: env(safe-area-inset-top, 0px);
+        box-sizing: border-box;
     }
     
     .center-screen {
@@ -1001,10 +1041,12 @@ body{
         display: none;
     }
 
-    .center-screen.show-messages #messages {
+    .center-screen.show-messages .messages {
         display: flex;
+        flex-direction: column;
         width: 100%;
         height: 100%;
+        min-height: 0;
     }
 
     /* Back button inside active chat header */
@@ -1022,6 +1064,9 @@ body{
         margin-right: 10px;
         border-radius: 50%;
         transition: background-color 0.2s;
+        min-width: 44px;
+        min-height: 44px;
+        flex-shrink: 0;
     }
 
     .back-btn:hover {
@@ -1050,6 +1095,328 @@ body{
 
     #msg-input {
         width: 80%;
+        font-size: 16px;
+    }
+
+    #search-bar,
+    .friends-search input,
+    .modal-field input[type="text"] {
+        font-size: 16px;
+    }
+
+    #logo {
+        height: 36px;
+        width: auto;
+        max-width: 140px;
+    }
+
+    .chats {
+        grid-template-rows: auto auto 1fr auto;
+    }
+
+    #chats-text {
+        padding: 8px 10px;
+    }
+
+    #chats-list li {
+        min-height: 48px;
+        height: auto;
+        padding: 12px 16px;
+    }
+
+    #add-btn {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        min-height: 48px;
+    }
+
+    .left-bar-btn {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        min-height: 48px;
+    }
+
+    #msg-input-bar {
+        padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .profile-setting {
+        left: 0;
+        top: 0;
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        z-index: 2000;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .profile-setting #setting #full-name,
+    .profile-setting #setting #email,
+    .profile-setting #setting #dob {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .profile-setting #setting #full-name p,
+    .profile-setting #setting #email p,
+    .profile-setting #setting #dob p {
+        grid-column: 1;
+        font-size: 12px;
+        justify-self: start;
+    }
+
+    .profile-setting #setting #full-name input,
+    .profile-setting #setting #email input,
+    .profile-setting #setting #dob input {
+        grid-column: 1;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .profile-setting #setting #updateBtn {
+        grid-template-columns: 50% 1fr 1fr;
+        padding: 0 8px 16px;
+    }
+
+    .friends-menu-tabs {
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .friends-menu-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .friends-menu-tabs .tab-btn {
+        flex: 0 0 auto;
+        min-width: max-content;
+        font-size: 11px;
+        padding: 10px 8px;
+        white-space: nowrap;
+    }
+
+    .member-search-row {
+        flex-direction: column;
+    }
+
+    .member-search-row select,
+    .member-search-row button {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .modal-content {
+        width: 100%;
+        max-width: calc(100vw - 32px);
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+        padding: 24px 20px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #add-member-btn{
+        padding: 20px;
+    }
+    .member-actions-content {
+        width: calc(100vw - 48px);
+        max-width: 360px;
+    }
+
+    .verification-container {
+        padding: 16px;
+        box-sizing: border-box;
+    }
+
+    .verification-box,
+    .verification-email-timer {
+        position: relative;
+        width: 100%;
+        max-width: 340px;
+        height: auto;
+        padding: 24px 16px;
+        box-sizing: border-box;
+    }
+
+    .verification-container p {
+        font-size: 14px;
+    }
+
+    .verification-container input {
+        width: 100%;
+        max-width: 280px;
+        box-sizing: border-box;
+    }
+
+    #toast-container {
+        left: 16px;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .toast {
+        min-width: unset;
+        max-width: 100%;
+    }
+
+    .chatbubble {
+        max-width: 85%;
+    }
+
+    .neutral-msg .chatbubble {
+        max-width: 92%;
+    }
+
+    #msg-header {
+        min-height: 52px;
+        flex-shrink: 0;
+    }
+
+    .chat-name {
+        flex: 1;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding-right: 12px;
+    }
+
+    .left-bar {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .confirm-dialog-actions {
+        flex-direction: column-reverse;
+    }
+
+    .confirm-dialog-actions .confirm-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    #msg-list,
+    #chats {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .chat-setting-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 2099;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+    }
+
+    .chat-setting-backdrop.show {
+        display: block;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .chat-setting-menu {
+        position: fixed;
+        inset: auto 0 0 0;
+        top: auto;
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-height: min(88dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 48px));
+        border-radius: 20px 20px 0 0;
+        border-bottom: none;
+        z-index: 2100;
+        padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px));
+        transform: translateY(105%);
+        opacity: 1;
+        pointer-events: none;
+        transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.45);
+        -webkit-overflow-scrolling: touch;
+        box-sizing: border-box;
+    }
+
+    .chat-setting-menu.show {
+        transform: translateY(0);
+        pointer-events: auto;
+    }
+
+    .chat-setting-menu-header {
+        display: flex;
+        height: 30px;
+        flex-direction: column;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        background: rgba(17, 24, 39, 0.98);
+        padding: 10px 44px 12px 0;
+        margin: 0 -16px 12px;
+        padding-left: 16px;
+        padding-right: 56px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 2;
+        flex-shrink: 0;
+    }
+
+    .chat-setting-menu .menu-title {
+        width: 100%;
+        font-size: 17px;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .chat-setting-menu .menu-title input {
+        font-size: 16px;
+        padding: 10px 12px;
+    }
+
+    .chat-setting-menu .action-btn {
+        min-height: 48px;
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+
+    .chat-setting-menu .member-item {
+        min-height: 48px;
+        padding: 12px 14px;
+    }
+
+    .chat-setting-menu .members-list-container {
+        max-height: min(42dvh, 300px);
+    }
+
+    .chat-setting-menu .friend-duration-info {
+        font-size: 14px;
+        padding: 12px 14px;
+    }
+
+    .profile-setting.show{
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 100%;
+        z-index: 2100;
+    }
+    .profile-setting.show #profile-pic-setting{
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-items: center;
+        justify-content: center;
+        background: transparent;
+    }
+
+    .profile-setting #profile-pic-setting img{
+        height: 130px;
+        width: 130px;
+        border-radius: 50%;
     }
 }
 
@@ -1881,6 +2248,22 @@ body{
     overflow: hidden;
 }
 
+.profile-setting.show #profile-pic-setting{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-items: center;
+    justify-content: center;
+    background: transparent;
+    overflow: visible;
+}
+
+.profile-setting #profile-pic-setting img{
+    height: 100px;
+    width: 100px;
+    border-radius: 50%;
+}
+
 .profile-setting #profile-pic{
     height: 100%;
     width: 100%;
@@ -2564,4 +2947,4 @@ body{
     box-shadow: 0 4px 18px rgba(99,102,241,0.5);
     transform: translateY(-1px);
 }
-
+

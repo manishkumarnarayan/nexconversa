@@ -35,7 +35,6 @@ async function updateUsername(uid, username){
     const snapshot = await getDocs(ref)
     const usernameSnapshot = await getDoc(usernameRef)
     const oldUsername = usernameSnapshot.data().username
-    console.log(oldUsername)
     const usernameInput = document.getElementById('username-input')
     document.getElementById('Msg').innerHTML = ""
     if(snapshot.empty){

@@ -79,23 +79,21 @@ async function deletePrivateChat(mid, userA, userB) {
     await batch.commit();
 }
 
-export function displaynewmessage(messageDoc, uid) {
+export function displaynewmessage(messageDoc, uid, mid) {
     // If it's a legacy or basic data structure, handle compatibility
     let msg;
     let messageId;
     let messageRef;
-    let mid;
 
     if (typeof messageDoc.data === "function") {
         msg = messageDoc.data();
         messageId = messageDoc.id;
         messageRef = messageDoc.ref;
-        mid = messageRef.parent.parent.id;
     } else {
         // Fallback for data object
         msg = messageDoc;
     }
-
+    
     if (!msg || !msg.message || msg.message.trim() == '') return;
 
     const msgbox = document.getElementById("msg-list");

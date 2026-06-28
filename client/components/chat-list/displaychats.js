@@ -1,4 +1,4 @@
-import { getchatlist } from "./getchatlist.js";
+import { getchatlist, getmidchatlist} from "./getchatlist.js";
 import { db } from "/client/firebase/firebase.js";
 import { collection, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { getchats } from "./getchats.js";
@@ -53,7 +53,9 @@ async function displayChats(uid, prefix=''){
             const chats = await getchatlist(uid);
             chatsList.innerHTML = "";
             const lenPrefix = currentPrefix.length;
+            let mid
             chats.forEach((i)=>{
+                mid = getmidchatlist(i)
                 const liref = document.createElement('li');
                 let name = getName(i);
                 if (getType(i) == 'private') {
@@ -61,6 +63,7 @@ async function displayChats(uid, prefix=''){
                 }
                 if(name.toLowerCase().startsWith(currentPrefix.toLowerCase()) || lenPrefix == 0){
                     liref.innerHTML = name;
+                    liref.setAttribute('mid',mid)
                     chatsList.appendChild(liref);
                 }
             });

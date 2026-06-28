@@ -2,14 +2,14 @@ import { db } from "/client/firebase/firebase.js";
 import { 
     collection, 
     doc, 
-    getDocs, 
+    getDocs,
+    getDoc,
     query, 
     where, 
     writeBatch, 
     serverTimestamp, 
     arrayUnion 
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
-import { displayChats } from "/client/components/chat-list/displaychats.js";
 
 export function initAddChats(currentUser) {
     const addBtn = document.getElementById("add-btn");

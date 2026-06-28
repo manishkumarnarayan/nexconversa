@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>NexConversa</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -147,12 +147,11 @@
                 </button>
                 <div class="chat-name" id="chat-name"></div>
             </div>
+            <div class="chat-setting-backdrop" id="chat-setting-backdrop" aria-hidden="true"></div>
             <div class="chat-setting-menu" id="chat-setting-menu" >
                 <p id="chat-name"></p>
                 <div class="members" id="members">
-                    <p>Members</p>
                     <ul id="members-list">
-                        <li>hehe</li>
                     </ul>
                 </div>
                 <div class="other-setting" id="other-setting">
@@ -209,11 +208,13 @@
                 <label>Add Members</label>
                 <div class="member-search-row">
                     <input type="text" id="search-username" placeholder="Search username..." autocomplete="off">
-                    <select id="member-role">
-                        <option value="member">Member</option>
-                        <option value="admin">Admin</option>
-                    </select>
-                    <button id="add-member-btn" type="button">Add</button>
+                    <div class="role-dropdown">
+                        <select id="member-role">
+                            <option value="member">Member</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <button id="add-member-btn" type="button">Add</button>
+                    </div>
                 </div>
                 <div id="search-error" class="error-msg"></div>
             </div>
