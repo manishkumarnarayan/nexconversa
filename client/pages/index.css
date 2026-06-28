@@ -286,105 +286,475 @@ body{
 .chat-name{
     display: block;
 }
-.chat-setting-menu{
-    height: 75dvh;
-    width: 60dvw;
-    background: rgba(0, 0, 0, 1);
-    display: none;
-    grid-template-columns: 30% 70%;
-    grid-template-rows: 5dvh 1fr;
+/* Modern Glassmorphic Chat Setting Menu */
+.chat-setting-menu {
     position: absolute;
-    top:7%;
-    right:37%;
-    color: #FFFFFF;
+    top: 70px;
+    right: 20px;
+    width: 350px;
+    max-height: 70dvh;
+    background: rgba(17, 24, 39, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
     font-family: "Quicksand", sans-serif;
-    font-size: 20px;
-    font-weight: 200;
-    z-index: 100;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.chat-setting-menu p{
-    height: 5dvh;
-    display: grid;
-    overflow: hidden;
-    grid-column: 1/3;
-    margin: 0;
-    padding: 0;
-    justify-content: center;
-    align-items: center;
-    align-content: center;
-    text-align: center;
-    font-family: "Quicksand", sans-serif;
-    font-size: 20px;
-    font-weight: 200;
-    letter-spacing: 1px;
-}
-
-.chat-setting-menu #chat-name{
-    border-bottom: 1px solid #FFFFFF;
-}
-#members{
-    height: 70dvh;
+    overflow-y: auto;
+    padding: 16px;
     display: flex;
     flex-direction: column;
-    overflow: scroll;
+    gap: 16px;
+    opacity: 0;
+    transform: translateY(-10px) scale(0.95);
+    pointer-events: none;
+    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
     scrollbar-width: none;
-    color: #FFFFFF;
 }
 
-#members p{
-    display: grid;
-    height: 5dvh;
-    width: 100%;
-    justify-self: flex-start;
-    align-self: flex-start;
-    border-bottom: 1px solid #FFFFFF;
+.chat-setting-menu::-webkit-scrollbar {
+    display: none;
 }
 
-#members-list{
-    color: #FFFFFF;
-    list-style: none;
-    list-style-type: none;
-    width: 100%;
-    justify-self: flex-start;
-    align-self: flex-start;
+.chat-setting-menu.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+}
+
+.chat-setting-menu .menu-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ffffff;
     margin: 0;
-    padding: 0;
-}
-#members-list li{
-    background: transparent;
-    height: 25px;
-    width: 90%;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
-    flex-direction: row;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
-    align-content: center;
-    font-family: "Quicksand", sans-serif;
-    font-size: 15px;
-    font-weight: 200;
-    padding: 10px;
-    align-self: center;
-    align-items: center;
-    justify-self: center;
-    justify-content: center;
-    text-align: center;
-    margin: 0px;
-    border-radius: 10px;
-    transition: ease-in-out 0.2s;
 }
-#members-list li:hover{
-    background: rgba(82, 81, 81, 0.4);
-    transition: ease-in-out 0.2s;
+
+.chat-setting-menu .menu-title input {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    color: #ffffff;
+    font-size: 16px;
+    padding: 6px 10px;
+    width: 100%;
+    font-family: inherit;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.chat-setting-menu .menu-title input:focus {
+    border-color: #6366f1;
+}
+
+.chat-setting-menu .menu-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.chat-setting-menu .section-header {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #9ca3af;
+    margin-bottom: 4px;
+}
+
+.chat-setting-menu .friend-duration-info {
+    font-size: 13px;
+    color: #9ca3af;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    padding: 10px 12px;
+    line-height: 1.5;
+}
+
+.chat-setting-menu .action-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255, 255, 255, 0.04);
+    color: #e5e7eb;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s ease;
+    width: 100%;
+}
+
+.chat-setting-menu .action-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    transform: translateX(2px);
+}
+
+.chat-setting-menu .action-btn svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.chat-setting-menu .action-btn.danger {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.08);
+}
+
+.chat-setting-menu .action-btn.danger:hover {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+}
+
+.chat-setting-menu .members-list-container {
+    max-height: 180px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    scrollbar-width: none;
+}
+
+.chat-setting-menu .members-list-container::-webkit-scrollbar {
+    display: none;
+}
+
+.chat-setting-menu .member-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    border-radius: 10px;
+    font-size: 13px;
+    transition: all 0.2s ease;
     cursor: pointer;
 }
 
-#other-setting{
-    height: 70dvh;
-    background-color: #c9f700;
-    display: grid;
+.chat-setting-menu .member-item:hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.chat-setting-menu .member-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.chat-setting-menu .member-username {
+    font-weight: 600;
+    color: #f3f4f6;
+}
+
+.chat-setting-menu .member-role {
+    font-size: 10px;
+    color: #9ca3af;
+    text-transform: capitalize;
+}
+
+/* Modal Overlay for Member Options */
+.member-actions-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.member-actions-content {
+    background: rgba(17, 24, 39, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    width: 320px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-family: "Quicksand", sans-serif;
+}
+
+.member-actions-content h4 {
+    margin: 0;
+    font-size: 15px;
+    color: #ffffff;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 10px;
+}
+
+.member-actions-content .action-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255, 255, 255, 0.04);
+    color: #e5e7eb;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.member-actions-content .action-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.member-actions-content .action-btn.danger {
+    color: #f87171;
+    background: rgba(239, 68, 68, 0.08);
+}
+
+.member-actions-content .action-btn.danger:hover {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+}
+
+.member-actions-content .close-btn {
+    border: none;
+    background: none;
+    color: #9ca3af;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    text-align: center;
+    margin-top: 6px;
+    transition: color 0.2s;
+}
+
+.member-actions-content .close-btn:hover {
+    color: #ffffff;
+}
+
+/* Friend Options Dropdown & Three Dots */
+.friend-actions-container {
+    display: flex;
+    gap: 8px;
+    position: relative;
+}
+
+.friend-options-btn {
+    background: none;
+    border: none;
+    color: #9ca3af;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.friend-options-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.friend-options-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 32px;
+    background: rgba(17, 24, 39, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    z-index: 100;
+    min-width: 100px;
+    padding: 4px;
+}
+
+.friend-options-dropdown.show {
+    display: flex;
+    flex-direction: column;
+}
+
+.dropdown-item {
+    background: none;
+    border: none;
+    color: #e5e7eb;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 8px 12px;
+    text-align: left;
+    width: 100%;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    transition: all 0.2s ease;
+}
+
+.dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+
+/* Blocked Tab Styles */
+.blocked-list-wrapper {
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 8px 0;
+}
+
+.blocked-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.blocked-list li {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: "Quicksand", sans-serif;
+}
+
+.blocked-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.blocked-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.blocked-username {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.unblock-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    color: #ffffff;
+    cursor: pointer;
+    padding: 6px 12px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.unblock-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: scale(1.02);
+}
+
+/* Neutral Message / System Chatbubble */
+#msg-list li.neutral-msg {
+    justify-content: center;
+    margin: 12px 0;
+    width: 100%;
+}
+
+.neutral-msg .chatbubble {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #cbd5e1;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    max-width: 80%;
+    width: auto;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 16px;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.5;
+}
+
+.neutral-msg .chatbubble .message-date {
+    display: none;
+}
+
+.neutral-msg .request-actions-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 6px;
+    width: 100%;
+    justify-content: center;
+}
+
+.neutral-msg .request-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+}
+
+.neutral-msg .request-btn.accept-btn {
+    background: #4f46e5;
+    color: white;
+}
+
+.neutral-msg .request-btn.accept-btn:hover {
+    background: #4338ca;
+}
+
+.neutral-msg .request-btn.reject-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e2e8f0;
+}
+
+.neutral-msg .request-btn.reject-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 768px) {
+    .chat-setting-menu {
+        width: calc(100% - 40px);
+        left: 20px;
+        right: 20px;
+        top: 60px;
+        max-height: 60dvh;
+    }
 }
 
 #msg-input-bar.show{

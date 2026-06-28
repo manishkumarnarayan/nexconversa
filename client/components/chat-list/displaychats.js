@@ -1,40 +1,75 @@
 import { getchatlist } from "./getchatlist.js";
+import { db } from "/client/firebase/firebase.js";
+import { collection, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { getchats } from "./getchats.js";
+
+let unsubscribeChats = null;
+let currentUid = null;
+let currentPrefix = '';
 
 function getType(name){
     return name.slice(
         name.indexOf('@^^#')+4,
         name.lastIndexOf('@^^#')
-    ).trim()
+    ).trim();
 }
 
 function getName(name){
-    return name.slice(0,name.indexOf('@^^#')).trim()
+    return name.slice(0,name.indexOf('@^^#')).trim();
 }
 
 function dname(name) {
     return name.slice(
         name.indexOf('###dname###')+String('###dname###').length,
         name.lastIndexOf('###dname###')
-    ).trim()
+    ).trim();
 }
 
-async function displayChats(uid,prefix=''){
-    const lenPrefix = prefix.length
+async function displayChats(uid, prefix=''){
+    currentUid = uid;
+    currentPrefix = prefix;
+
+    // Unsubscribe from any previous query listener
+    if (unsubscribeChats) {
+        unsubscribeChats();
+        unsubscribeChats = null;
+    }
+
     const chatsList = document.getElementById("chats-list");
     if (!chatsList) return;
-    chatsList.innerHTML = "";
-    const chats = await getchatlist(uid)
-    chats.forEach((i)=>{
-        const liref = document.createElement('li')
-        let name = getName(i)
-        if (getType(i) == 'private') {
-            name = dname(i)
+
+    const chatMids = await getchats(uid);
+    if (!chatMids || chatMids.length === 0) {
+        chatsList.innerHTML = "";
+        return;
+    }
+
+    // Since Firebase 'in' queries allow up to 30 items:
+    const q = query(collection(db, "chats"), where("mid", "in", chatMids));
+
+    // Listen in real-time to changes in all chat documents
+    unsubscribeChats = onSnapshot(q, async (snapshot) => {
+        try {
+            const chats = await getchatlist(uid);
+            chatsList.innerHTML = "";
+            const lenPrefix = currentPrefix.length;
+            chats.forEach((i)=>{
+                const liref = document.createElement('li');
+                let name = getName(i);
+                if (getType(i) == 'private') {
+                    name = dname(i);
+                }
+                if(name.toLowerCase().startsWith(currentPrefix.toLowerCase()) || lenPrefix == 0){
+                    liref.innerHTML = name;
+                    chatsList.appendChild(liref);
+                }
+            });
+        } catch (e) {
+            console.error("Error in displayChats real-time listener:", e);
         }
-        if(name.startsWith(prefix) || lenPrefix==0){
-            liref.innerHTML = name
-            chatsList.appendChild(liref)
-        }
-    })
+    }, (error) => {
+        console.error("onSnapshot error in displayChats:", error);
+    });
 }
 
-export {displayChats};
+export { displayChats };

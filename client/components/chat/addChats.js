@@ -90,6 +90,20 @@ export function initAddChats(currentUser) {
                 return;
             }
 
+            // Check if either user has blocked the other
+            const curFriendRef = doc(db, "users", currentUser.uid, "friends", foundUid);
+            const curFriendSnap = await getDoc(curFriendRef);
+            if (curFriendSnap.exists() && curFriendSnap.data().reqStatus === "blocked") {
+                searchError.textContent = "You have blocked this user. Unblock them first.";
+                return;
+            }
+            const targetFriendRef = doc(db, "users", foundUid, "friends", currentUser.uid);
+            const targetFriendSnap = await getDoc(targetFriendRef);
+            if (targetFriendSnap.exists() && targetFriendSnap.data().reqStatus === "blocked") {
+                searchError.textContent = "You cannot add this user to the group.";
+                return;
+            }
+
             // Check if user is already added
             if (selectedMembers.some(m => m.uid === foundUid)) {
                 searchError.textContent = "User is already added.";

@@ -9,6 +9,8 @@ import {
     writeBatch, 
     serverTimestamp, 
     arrayUnion,
+    deleteDoc,
+    arrayRemove
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { displayChats } from "/client/components/chat-list/displaychats.js";
 import { getmid } from "/client/components/messages/getmid.js";
@@ -34,6 +36,16 @@ export async function sendFriendRequest(currentUserData, targetUsername, message
     const targetUserDoc = querySnapshot.docs[0];
     const targetUserData = targetUserDoc.data();
     const targetUid = targetUserData.uid;
+
+    // Check if either user has blocked the other
+    const curFriendDoc = await getDoc(doc(db, "users", currentUserData.uid, "friends", targetUid));
+    if (curFriendDoc.exists() && curFriendDoc.data().reqStatus === "blocked") {
+        throw new Error("You have blocked this user. Unblock them first.");
+    }
+    const targetFriendDoc = await getDoc(doc(db, "users", targetUid, "friends", currentUserData.uid));
+    if (targetFriendDoc.exists() && targetFriendDoc.data().reqStatus === "blocked") {
+        throw new Error("You cannot send a friend request to this user.");
+    }
 
     // 2. Check if they are already friends
     const friendDocRef = doc(db, "users", currentUserData.uid, "friends", targetUid);
@@ -201,6 +213,16 @@ export async function rejectFriendRequest(currentUserData, requesterData) {
 
 // Start direct chat or select existing direct chat
 export async function startDirectChat(currentUserData, friendData) {
+    // Check if either user has blocked the other
+    const curFriendDoc = await getDoc(doc(db, "users", currentUserData.uid, "friends", friendData.uid));
+    if (curFriendDoc.exists() && curFriendDoc.data().reqStatus === "blocked") {
+        throw new Error("You have blocked this user. Unblock them first.");
+    }
+    const targetFriendDoc = await getDoc(doc(db, "users", friendData.uid, "friends", currentUserData.uid));
+    if (targetFriendDoc.exists() && targetFriendDoc.data().reqStatus === "blocked") {
+        throw new Error("You cannot chat with this user.");
+    }
+
     // Generate sorted direct chat name: e.g., @alice & @bob
     const names = [`@${currentUserData.uid}`, `@${friendData.uid}`].sort();
     const directChatName = `${names[0]} & ${names[1]}`;
@@ -261,4 +283,118 @@ export async function startDirectChat(currentUserData, friendData) {
     }
 
     return mid;
+}
+
+// Block a user
+export async function blockUser(currentUserData, targetUid) {
+    const targetUserDoc = await getDoc(doc(db, "users", targetUid));
+    if (!targetUserDoc.exists()) {
+        throw new Error("Target user not found.");
+    }
+    const targetUserData = targetUserDoc.data();
+
+    // Check if they are currently friends
+    const friendDocRef = doc(db, "users", currentUserData.uid, "friends", targetUid);
+    const friendDocSnap = await getDoc(friendDocRef);
+    const wasFriend = friendDocSnap.exists() && friendDocSnap.data().reqStatus === "accepted";
+
+    const batch = writeBatch(db);
+
+    // 1. Set block status on current user
+    batch.set(friendDocRef, {
+        uid: targetUid,
+        reqStatus: "blocked",
+        wasFriend: wasFriend,
+        blockedAt: new Date().toISOString()
+    });
+
+    // 2. Remove current user from target's friends list (only if target hasn't blocked current user)
+    const targetFriendRef = doc(db, "users", targetUid, "friends", currentUserData.uid);
+    const targetFriendSnap = await getDoc(targetFriendRef);
+    if (targetFriendSnap.exists() && targetFriendSnap.data().reqStatus !== "blocked") {
+        batch.delete(targetFriendRef);
+    }
+
+    // 3. Remove target from current user's incoming requests and vice versa
+    const curUserReqRef = doc(db, "users", currentUserData.uid, "friends", "req");
+    const curUserReqSnap = await getDoc(curUserReqRef);
+    if (curUserReqSnap.exists()) {
+        const incoming = curUserReqSnap.data().incomingRequests || [];
+        const filtered = incoming.filter(req => req.uid !== targetUid);
+        batch.set(curUserReqRef, { incomingRequests: filtered }, { merge: true });
+    }
+
+    const targetUserReqRef = doc(db, "users", targetUid, "friends", "req");
+    const targetUserReqSnap = await getDoc(targetUserReqRef);
+    if (targetUserReqSnap.exists()) {
+        const incoming = targetUserReqSnap.data().incomingRequests || [];
+        const filtered = incoming.filter(req => req.uid !== currentUserData.uid);
+        batch.set(targetUserReqRef, { incomingRequests: filtered }, { merge: true });
+    }
+
+    await batch.commit();
+
+    // 4. Find and delete their mutual private chat
+    const names = [`@${currentUserData.uid}`, `@${targetUid}`].sort();
+    const directChatName = `${names[0]} & ${names[1]}`;
+    const chatQuery = query(collection(db, "chats"), where("name", "==", directChatName), where("type", "==", "private"));
+    const querySnapshot = await getDocs(chatQuery);
+    
+    if (!querySnapshot.empty) {
+        const chatDoc = querySnapshot.docs[0];
+        const mid = chatDoc.id;
+
+        // Delete all message documents in this chat
+        const msgs = await getDocs(collection(db, "chats", mid, "messages"));
+        const members = await getDocs(collection(db, "chats", mid, "members"));
+
+        const delBatch = writeBatch(db);
+        msgs.forEach(m => delBatch.delete(m.ref));
+        members.forEach(mem => delBatch.delete(mem.ref));
+        delBatch.delete(chatDoc.ref);
+
+        // Update chats arrays
+        delBatch.update(doc(db, "users", currentUserData.uid), {
+            chats: arrayRemove(mid)
+        });
+        delBatch.update(doc(db, "users", targetUid), {
+            chats: arrayRemove(mid)
+        });
+
+        await delBatch.commit();
+    }
+}
+
+// Unblock a user
+export async function unblockUser(currentUserData, targetUid) {
+    const friendDocRef = doc(db, "users", currentUserData.uid, "friends", targetUid);
+    const friendDocSnap = await getDoc(friendDocRef);
+    if (!friendDocSnap.exists() || friendDocSnap.data().reqStatus !== "blocked") {
+        throw new Error("This user is not blocked.");
+    }
+    const wasFriend = friendDocSnap.data().wasFriend || false;
+
+    const batch = writeBatch(db);
+
+    if (wasFriend) {
+        // Re-add both as friends
+        const now = new Date().toISOString();
+        batch.set(friendDocRef, {
+            uid: targetUid,
+            reqStatus: "accepted",
+            addAsFriends: now
+        });
+
+        const targetFriendRef = doc(db, "users", targetUid, "friends", currentUserData.uid);
+        batch.set(targetFriendRef, {
+            uid: currentUserData.uid,
+            reqStatus: "accepted",
+            addAsFriends: now
+        });
+    } else {
+        // Just delete the block document
+        batch.delete(friendDocRef);
+    }
+
+    await batch.commit();
 }

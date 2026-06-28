@@ -1,6 +1,6 @@
 import { auth, db } from "/client/firebase/firebase.js";
 import { onAuthStateChanged,signOut } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import { collection, getDocs, query, onSnapshot, orderBy, where, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+import { collection, getDocs, query, onSnapshot, orderBy, where, doc, getDoc, updateDoc, setDoc, deleteDoc, writeBatch, arrayRemove, arrayUnion, serverTimestamp, addDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { displayChats } from "/client/components/chat-list/displaychats.js";
 import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
@@ -8,7 +8,7 @@ import { displaynewmessage } from "/client/components/messages/displaynewmessage
 import { initAddChats } from "/client/components/chat/addChats.js";
 import { getchatlist,dname, getmidchatlist } from "/client/components/chat-list/getchatlist.js";
 import { getUsername, getfullName, getEmail, getDob } from "/client/components/otherFunctions/getUserData.js";
-import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat } from "/client/components/chat/friendsService.js";
+import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat, blockUser, unblockUser } from "/client/components/chat/friendsService.js";
 import { updateUsername, updateFullName, updateUserEmail, updateDob } from "/client/components/otherFunctions/updateUserProfile.js";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -195,14 +195,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const tabFriends = document.getElementById("tab-friends");
         const tabRequests = document.getElementById("tab-requests");
         const tabStatus = document.getElementById("tab-status");
+        const tabBlocked = document.getElementById("tab-blocked");
 
         const viewFriends = document.getElementById("view-friends");
         const viewRequests = document.getElementById("view-requests");
         const viewStatus = document.getElementById("view-status");
+        const viewBlocked = document.getElementById("view-blocked");
 
         const switchTab = (activeTabBtn, activeView) => {
-            [tabFriends, tabRequests, tabStatus].forEach(btn => btn.classList.remove("active"));
-            [viewFriends, viewRequests, viewStatus].forEach(view => view.classList.remove("active"));
+            [tabFriends, tabRequests, tabStatus, tabBlocked].forEach(btn => btn.classList.remove("active"));
+            [viewFriends, viewRequests, viewStatus, viewBlocked].forEach(view => view.classList.remove("active"));
             
             activeTabBtn.classList.add("active");
             activeView.classList.add("active");
@@ -211,6 +213,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tabFriends.addEventListener("click", () => switchTab(tabFriends, viewFriends));
         tabRequests.addEventListener("click", () => switchTab(tabRequests, viewRequests));
         tabStatus.addEventListener("click", () => switchTab(tabStatus, viewStatus));
+        tabBlocked.addEventListener("click", () => switchTab(tabBlocked, viewBlocked));
 
         // Add Friend Modal Logic
         const addFriendModal = document.getElementById("add-friend-modal");
@@ -324,13 +327,70 @@ document.addEventListener("DOMContentLoaded", () => {
                                <span class="friend-name">${friend.fullName}</span>
                                <span class="friend-username">@${friend.username}</span>
                            </div>
-                           <button class="friend-chat-btn" data-uid="${friend.uid}" data-username="${friend.username}" data-fullname="${friend.fullName}" title="Chat with ${friend.fullName}">
-                               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                   <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                               </svg>
-                           </button>
+                           <div class="friend-actions-container">
+                               <button class="friend-chat-btn" data-uid="${friend.uid}" data-username="${friend.username}" data-fullname="${friend.fullName}" title="Chat with ${friend.fullName}">
+                                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                       <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                   </svg>
+                               </button>
+                               <button class="friend-options-btn" data-uid="${friend.uid}">
+                                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                       <circle cx="12" cy="12" r="1"></circle>
+                                       <circle cx="12" cy="5" r="1"></circle>
+                                       <circle cx="12" cy="19" r="1"></circle>
+                                   </svg>
+                               </button>
+                               <div class="friend-options-dropdown" id="dropdown-${friend.uid}">
+                                   <button class="dropdown-item block-friend-btn" data-uid="${friend.uid}" data-fullname="${friend.fullName}">
+                                       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #ef4444; margin-right: 6px;">
+                                           <circle cx="12" cy="12" r="10"></circle>
+                                           <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                                       </svg>
+                                       Block
+                                   </button>
+                               </div>
+                           </div>
                         </div>
                     `;
+
+                    const optionsBtn = li.querySelector(".friend-options-btn");
+                    const dropdown = li.querySelector(".friend-options-dropdown");
+                    optionsBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        document.querySelectorAll(".friend-options-dropdown").forEach(d => {
+                            if (d !== dropdown) d.classList.remove("show");
+                        });
+                        dropdown.classList.toggle("show");
+                    });
+
+                    document.addEventListener("click", () => dropdown.classList.remove("show"));
+
+                    li.querySelector(".block-friend-btn").addEventListener("click", async (e) => {
+                        e.stopPropagation();
+                        dropdown.classList.remove("show");
+                        const friendUid = e.currentTarget.getAttribute("data-uid");
+                        const friendName = e.currentTarget.getAttribute("data-fullname");
+                        
+                        const confirmBlock = confirm(`Are you sure you want to block ${friendName}? This will remove them from your friends, reject future requests, and permanently delete your private chat.`);
+                        if (confirmBlock) {
+                            try {
+                                await blockUser(currentUserInfo, friendUid);
+                                if (selectedchat) {
+                                    const openMid = await getmid(selectedchat);
+                                    if (!openMid) {
+                                        document.getElementById("msg-list").innerHTML = "";
+                                        document.getElementById("msg-header").classList.remove("show");
+                                        document.getElementById("msg-input-bar").classList.remove("show");
+                                        selectedchat = null;
+                                        if (unsubscribe) unsubscribe();
+                                        notselected = true;
+                                    }
+                                }
+                            } catch (err) {
+                                alert(err.message || "Error blocking user.");
+                            }
+                        }
+                    });
 
                     li.querySelector(".friend-chat-btn").addEventListener("click", async (e) => {
                         e.stopPropagation();
@@ -488,9 +548,46 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         };
 
+        // Blocked list container
+        const blockedListContainer = document.getElementById("blocked-list-container");
+        
+        const renderBlockedList = (blockedToRender) => {
+            blockedListContainer.innerHTML = "";
+            if (blockedToRender.length === 0) {
+                blockedListContainer.innerHTML = `
+                    <div class="friends-empty-state">
+                        <p>No blocked users.</p>
+                    </div>
+                `;
+            } else {
+                blockedToRender.forEach(blocked => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `
+                        <div class="blocked-info">
+                            <span class="blocked-name">${blocked.fullName}</span>
+                            <span class="blocked-username">@${blocked.username}</span>
+                        </div>
+                        <button class="unblock-btn" data-uid="${blocked.uid}">Unblock</button>
+                    `;
+                    li.querySelector(".unblock-btn").addEventListener("click", async (e) => {
+                        const targetUid = e.target.getAttribute("data-uid");
+                        try {
+                            e.target.disabled = true;
+                            e.target.textContent = "Unblocking...";
+                            await unblockUser(currentUserInfo, targetUid);
+                        } catch (err) {
+                            alert(err.message || "Error unblocking user.");
+                        }
+                    });
+                    blockedListContainer.appendChild(li);
+                });
+            }
+        };
+
         // Listen for real-time updates in the friends subcollection
         onSnapshot(collection(db, "users", user.uid, "friends"), async (snapshot) => {
             const newFriendsList = [];
+            const blockedList = [];
             let incomingRequests = [];
             let sentRequests = [];
 
@@ -504,6 +601,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     const fData = docSnap.data();
                     if (fData.reqStatus === "accepted") {
                         newFriendsList.push(fData);
+                    } else if (fData.reqStatus === "blocked") {
+                        blockedList.push(fData);
                     }
                 }
             });
@@ -530,10 +629,33 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             }
 
+            // Resolve blocked user profiles
+            const resolvedBlocked = [];
+            for (const b of blockedList) {
+                if (resolvedUserCache[b.uid]) {
+                    resolvedBlocked.push({ ...b, ...resolvedUserCache[b.uid] });
+                } else {
+                    try {
+                        const bUserDoc = await getDoc(doc(db, "users", b.uid));
+                        if (bUserDoc.exists()) {
+                            const bUserData = bUserDoc.data();
+                            resolvedUserCache[b.uid] = {
+                                username: bUserData.username,
+                                fullName: bUserData.fullName
+                            };
+                            resolvedBlocked.push({ ...b, ...resolvedUserCache[b.uid] });
+                        }
+                    } catch (err) {
+                        console.error("Error fetching blocked info:", err);
+                    }
+                }
+            }
+
             currentFriends = resolvedFriends;
             renderFriendsList(currentFriends);
             renderIncomingRequests(incomingRequests);
             renderSentRequests(sentRequests);
+            renderBlockedList(resolvedBlocked);
             updateFriendsBadges(incomingRequests.length);
         });
 
@@ -575,7 +697,7 @@ document.addEventListener("DOMContentLoaded", () => {
             unsubscribe = onSnapshot(query(collection(db, 'chats', String(await getmid(selectedchat)), 'messages'), orderBy('timestamp', 'asc')), (snapshot) => {
                 snapshot.docChanges().forEach((change) => {
                     if(change.type === "added"){
-                        displaynewmessage(change.doc.data(), user.uid)
+                        displaynewmessage(change.doc, user.uid)
                     }
                 })
             })
@@ -641,29 +763,596 @@ document.addEventListener("DOMContentLoaded", () => {
         let overName = false;
         let overMenu = false;
 
-        chatname.addEventListener("mouseenter", () => {
-            overName = true;
-            chatsettingmenu.style.display = "grid";
-        });
+        // Helpers for Settings Menu
+        const formatDate = (isoString) => {
+            if (!isoString) return "N/A";
+            const date = new Date(isoString);
+            return date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+        };
 
-        chatname.addEventListener("mouseleave", () => {
-            overName = false;
+        const getFriendshipDuration = (isoString) => {
+            if (!isoString) return "";
+            const start = new Date(isoString);
+            const now = new Date();
+            const diffTime = Math.abs(now - start);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            if (diffDays === 1) return "1 day";
+            return `${diffDays} days`;
+        };
 
-            setTimeout(() => {
-                if (!overName && !overMenu) {
-                    chatsettingmenu.style.display = "none";
+        const postSystemMessage = async (mid, type, targetUid = null, text = "") => {
+            const msgref = collection(db, "chats", mid, "messages");
+            const senderref = doc(db, "users", user.uid);
+            const systemMsg = {
+                message: text || type,
+                sender: senderref,
+                timestamp: new Date(),
+                type: type,
+                status: (type === "delete_request" || type === "admin_request" || type === "add_member_request") ? "pending" : ""
+            };
+            if (targetUid) {
+                systemMsg.targetUser = doc(db, "users", targetUid);
+            }
+            await addDoc(msgref, systemMsg);
+
+            await updateDoc(doc(db, "chats", mid), {
+                lastMessage: {
+                    sender: senderref,
+                    message: text || type,
+                    timestamp: new Date()
                 }
-            }, 100);
-        });
-        chatsettingmenu.addEventListener("mouseenter", () => {
-            overMenu = true;
-        });
-        
-        chatsettingmenu.addEventListener("mouseleave", () => {
-            overMenu = false;
+            });
+        };
+
+        const deleteGroupChatRef = async (mid) => {
+            try {
+                const members = await getDocs(collection(db, "chats", mid, "members"));
+                const messages = await getDocs(collection(db, "chats", mid, "messages"));
+
+                const batch = writeBatch(db);
+                members.forEach(m => {
+                    batch.delete(m.ref);
+                    batch.update(doc(db, "users", m.data().uid), {
+                        chats: arrayRemove(mid)
+                    });
+                });
+                messages.forEach(msg => batch.delete(msg.ref));
+                batch.delete(doc(db, "chats", mid));
+
+                await batch.commit();
+
+                document.getElementById("msg-list").innerHTML = "";
+                document.getElementById("msg-header").classList.remove("show");
+                document.getElementById("msg-input-bar").classList.remove("show");
+                selectedchat = null;
+                if (unsubscribe) unsubscribe();
+                notselected = true;
+                chatsettingmenu.classList.remove("show");
+                alert("Group chat deleted.");
+            } catch (err) {
+                alert("Error deleting group chat: " + err.message);
+            }
+        };
+
+        const chatDisplayName = (chatData, chatNameValue) => {
+            if (chatData.type === "private") {
+                return chatNameValue;
+            }
+            return chatData.name;
+        };
+
+        const showMemberActionsModal = async (mid, currentRole, targetUid, targetFullName, targetUsername, targetRole) => {
+            const modal = document.createElement("div");
+            modal.className = "member-actions-modal";
             
-            if (!overName) {
-                chatsettingmenu.style.display = "none";
+            const content = document.createElement("div");
+            content.className = "member-actions-content";
+            
+            const title = document.createElement("h4");
+            title.textContent = `${targetFullName} (@${targetUsername})`;
+            content.appendChild(title);
+
+            const friendSnap = await getDoc(doc(db, "users", user.uid, "friends", targetUid));
+            const isFriend = friendSnap.exists() && friendSnap.data().reqStatus === "accepted";
+            
+            if (!isFriend) {
+                const addFriendBtn = document.createElement("button");
+                addFriendBtn.className = "action-btn";
+                addFriendBtn.textContent = "Send Friend Request";
+                addFriendBtn.onclick = async () => {
+                    try {
+                        addFriendBtn.disabled = true;
+                        addFriendBtn.textContent = "Sending...";
+                        await sendFriendRequest(currentUserInfo, targetUsername, "Hi! We are in the same group chat.");
+                        alert("Friend request sent!");
+                        modal.remove();
+                    } catch (err) {
+                        alert(err.message || "Error sending friend request.");
+                        addFriendBtn.disabled = false;
+                        addFriendBtn.textContent = "Send Friend Request";
+                    }
+                };
+                content.appendChild(addFriendBtn);
+            }
+
+            const blockBtn = document.createElement("button");
+            blockBtn.className = "action-btn danger";
+            blockBtn.textContent = "Block User";
+            blockBtn.onclick = async () => {
+                const confirmBlock = confirm(`Are you sure you want to block ${targetFullName}? They will be removed from friends and you will not see them in friends list.`);
+                if (confirmBlock) {
+                    try {
+                        await blockUser(currentUserInfo, targetUid);
+                        alert("User blocked.");
+                        modal.remove();
+                        renderChatSettings(selectedchat, user.uid);
+                    } catch (err) {
+                        alert(err.message || "Error blocking user.");
+                    }
+                }
+            };
+            content.appendChild(blockBtn);
+
+            if (currentRole === "owner") {
+                if (targetRole === "member") {
+                    const promoteBtn = document.createElement("button");
+                    promoteBtn.className = "action-btn";
+                    promoteBtn.textContent = "Promote to Admin";
+                    promoteBtn.onclick = async () => {
+                        await updateDoc(doc(db, "chats", mid, "members", targetUid), { role: "admin" });
+                        await postSystemMessage(mid, "promoted_admin", targetUid, "promoted_admin");
+                        alert("Promoted to Admin!");
+                        modal.remove();
+                        renderChatSettings(selectedchat, user.uid);
+                    };
+                    content.appendChild(promoteBtn);
+                } else if (targetRole === "admin") {
+                    const demoteBtn = document.createElement("button");
+                    demoteBtn.className = "action-btn";
+                    demoteBtn.textContent = "Demote to Member";
+                    demoteBtn.onclick = async () => {
+                        await updateDoc(doc(db, "chats", mid, "members", targetUid), { role: "member" });
+                        await postSystemMessage(mid, "removed_admin", targetUid, "removed_admin");
+                        alert("Demoted to Member!");
+                        modal.remove();
+                        renderChatSettings(selectedchat, user.uid);
+                    };
+                    content.appendChild(demoteBtn);
+                }
+
+                const transferBtn = document.createElement("button");
+                transferBtn.className = "action-btn danger";
+                transferBtn.textContent = "Transfer Ownership";
+                transferBtn.onclick = async () => {
+                    const confirmTransfer = confirm(`Are you sure you want to transfer ownership to ${targetFullName}? You will be demoted to Admin.`);
+                    if (confirmTransfer) {
+                        const batch = writeBatch(db);
+                        batch.update(doc(db, "chats", mid, "members", targetUid), { role: "owner" });
+                        batch.update(doc(db, "chats", mid, "members", user.uid), { role: "admin" });
+                        await batch.commit();
+                        await postSystemMessage(mid, "owner_transfer", targetUid, "owner_transfer");
+                        alert("Ownership transferred!");
+                        modal.remove();
+                        renderChatSettings(selectedchat, user.uid);
+                    }
+                };
+                content.appendChild(transferBtn);
+            }
+
+            const canKick = (currentRole === "owner") || (currentRole === "admin" && targetRole === "member");
+            if (canKick) {
+                const kickBtn = document.createElement("button");
+                kickBtn.className = "action-btn danger";
+                kickBtn.textContent = "Kick Member";
+                kickBtn.onclick = async () => {
+                    const confirmKick = confirm(`Are you sure you want to kick ${targetFullName} from this group?`);
+                    if (confirmKick) {
+                        await deleteDoc(doc(db, "chats", mid, "members", targetUid));
+                        await updateDoc(doc(db, "users", targetUid), { chats: arrayRemove(mid) });
+                        await postSystemMessage(mid, "kicked", targetUid, "kicked");
+                        alert("Member kicked!");
+                        modal.remove();
+                        renderChatSettings(selectedchat, user.uid);
+                    }
+                };
+                content.appendChild(kickBtn);
+            }
+
+            const closeBtn = document.createElement("button");
+            closeBtn.className = "close-btn";
+            closeBtn.textContent = "Cancel";
+            closeBtn.onclick = () => modal.remove();
+            content.appendChild(closeBtn);
+
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+
+            modal.onclick = (e) => {
+                if (e.target === modal) modal.remove();
+            };
+        };
+
+        const renderChatSettings = async (chatNameValue, currentUid) => {
+            const menu = document.getElementById("chat-setting-menu");
+            if (!menu || !chatNameValue) return;
+
+            const mid = await getmid(chatNameValue);
+            if (!mid) {
+                menu.innerHTML = `<p style="padding: 10px; font-size: 14px;">Error loading settings</p>`;
+                return;
+            }
+
+            const chatDoc = await getDoc(doc(db, "chats", mid));
+            if (!chatDoc.exists()) {
+                menu.innerHTML = `<p style="padding: 10px; font-size: 14px;">Chat does not exist</p>`;
+                return;
+            }
+
+            const chatData = chatDoc.data();
+            menu.innerHTML = "";
+
+            const titleDiv = document.createElement("div");
+            titleDiv.className = "menu-title";
+            
+            if (chatData.type === "group") {
+                const memberSnap = await getDoc(doc(db, "chats", mid, "members", currentUid));
+                const currentRole = memberSnap.exists() ? memberSnap.data().role : "member";
+                
+                if (currentRole === "owner" || currentRole === "admin") {
+                    const input = document.createElement("input");
+                    input.type = "text";
+                    input.value = chatData.name;
+                    input.onchange = async () => {
+                        const newName = input.value.trim();
+                        if (newName && newName !== chatData.name) {
+                            await updateDoc(doc(db, "chats", mid), { name: newName });
+                            selectedchat = newName;
+                            document.querySelectorAll("#chat-name").forEach(cn => {
+                                cn.innerHTML = newName;
+                            });
+                        }
+                    };
+                    titleDiv.appendChild(input);
+                } else {
+                    titleDiv.textContent = chatData.name;
+                }
+            } else {
+                titleDiv.textContent = chatDisplayName(chatData, chatNameValue);
+            }
+            menu.appendChild(titleDiv);
+
+            if (chatData.type === "private") {
+                const memberSnap = await getDocs(query(collection(db, "chats", mid, "members"), where("uid", "!=", currentUid)));
+                if (memberSnap.empty) return;
+                const otherUid = memberSnap.docs[0].data().uid;
+                
+                const friendSnap = await getDoc(doc(db, "users", currentUid, "friends", otherUid));
+                let infoHTML = "Friendship details loading...";
+                if (friendSnap.exists() && friendSnap.data().reqStatus === "accepted") {
+                    const addAsFriends = friendSnap.data().addAsFriends;
+                    infoHTML = `<strong>Friends since:</strong><br>${formatDate(addAsFriends)} (${getFriendshipDuration(addAsFriends)})`;
+                } else {
+                    infoHTML = "You are not friends with this user.";
+                }
+
+                const infoSection = document.createElement("div");
+                infoSection.className = "menu-section";
+                infoSection.innerHTML = `
+                    <div class="section-header">Friendship Info</div>
+                    <div class="friend-duration-info">${infoHTML}</div>
+                `;
+                menu.appendChild(infoSection);
+
+                const actionSection = document.createElement("div");
+                actionSection.className = "menu-section";
+                actionSection.innerHTML = `<div class="section-header">Actions</div>`;
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.className = "action-btn danger";
+                deleteBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    Delete Chat
+                `;
+                deleteBtn.onclick = async () => {
+                    const confirmDel = confirm("Are you sure you want to request deletion of this chat? This will send a request to the other user.");
+                    if (confirmDel) {
+                        try {
+                            await postSystemMessage(mid, "delete_request", null, "delete_request");
+                            chatsettingmenu.classList.remove("show");
+                        } catch (err) {
+                            alert(err.message || "Error request delete.");
+                        }
+                    }
+                };
+
+                const blockBtn = document.createElement("button");
+                blockBtn.className = "action-btn danger";
+                blockBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                    </svg>
+                    Block User
+                `;
+                blockBtn.onclick = async () => {
+                    const confirmBlock = confirm("Are you sure you want to block this user? This will delete the private chat and remove them from your friends.");
+                    if (confirmBlock) {
+                        try {
+                            await blockUser(currentUserInfo, otherUid);
+                            document.getElementById("msg-list").innerHTML = "";
+                            document.getElementById("msg-header").classList.remove("show");
+                            document.getElementById("msg-input-bar").classList.remove("show");
+                            selectedchat = null;
+                            if (unsubscribe) unsubscribe();
+                            notselected = true;
+                            chatsettingmenu.classList.remove("show");
+                        } catch (err) {
+                            alert(err.message || "Error blocking user.");
+                        }
+                    }
+                };
+
+                actionSection.appendChild(deleteBtn);
+                actionSection.appendChild(blockBtn);
+                menu.appendChild(actionSection);
+
+            } else if (chatData.type === "group") {
+                const memberSnap = await getDoc(doc(db, "chats", mid, "members", currentUid));
+                const currentRole = memberSnap.exists() ? memberSnap.data().role : "member";
+
+                const membersSection = document.createElement("div");
+                membersSection.className = "menu-section";
+                membersSection.innerHTML = `
+                    <div class="section-header">Members</div>
+                    <div class="members-list-container" id="settings-members-list"></div>
+                `;
+                menu.appendChild(membersSection);
+
+                const listContainer = membersSection.querySelector("#settings-members-list");
+                const groupMembersSnap = await getDocs(collection(db, "chats", mid, "members"));
+                
+                for (const memberDoc of groupMembersSnap.docs) {
+                    const mData = memberDoc.data();
+                    const mUserDoc = await getDoc(doc(db, "users", mData.uid));
+                    if (!mUserDoc.exists()) continue;
+                    const mUserData = mUserDoc.data();
+
+                    const item = document.createElement("div");
+                    item.className = "member-item";
+                    item.innerHTML = `
+                        <div class="member-info">
+                            <span class="member-username">${mUserData.fullName}</span>
+                            <span class="member-role">${mData.role}</span>
+                        </div>
+                    `;
+
+                    if (mData.uid !== currentUid) {
+                        item.onclick = () => {
+                            showMemberActionsModal(mid, currentRole, mData.uid, mUserData.fullName, mUserData.username, mData.role);
+                        };
+                    }
+                    listContainer.appendChild(item);
+                }
+
+                const actionsSection = document.createElement("div");
+                actionsSection.className = "menu-section";
+                actionsSection.innerHTML = `<div class="section-header">Group Actions</div>`;
+
+                if (currentRole === "member") {
+                    const requestAdminBtn = document.createElement("button");
+                    requestAdminBtn.className = "action-btn";
+                    requestAdminBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <polyline points="16 11 18 13 22 9"></polyline>
+                        </svg>
+                        Request Admin Role
+                    `;
+                    requestAdminBtn.onclick = async () => {
+                        try {
+                            await postSystemMessage(mid, "admin_request", null, "admin_request");
+                            alert("Admin request sent.");
+                            chatsettingmenu.classList.remove("show");
+                        } catch (err) {
+                            alert(err.message || "Error requesting admin.");
+                        }
+                    };
+
+                    const requestAddBtn = document.createElement("button");
+                    requestAddBtn.className = "action-btn";
+                    requestAddBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <line x1="19" y1="8" x2="19" y2="14"></line>
+                            <line x1="16" y1="11" x2="22" y2="11"></line>
+                        </svg>
+                        Request to Add Member
+                    `;
+                    requestAddBtn.onclick = async () => {
+                        const username = prompt("Enter target username to add:");
+                        if (!username) return;
+                        
+                        try {
+                            const uQuery = query(collection(db, "users"), where("username", "==", username.trim().toLowerCase()));
+                            const snap = await getDocs(uQuery);
+                            if (snap.empty) {
+                                alert("User not found.");
+                                return;
+                            }
+                            const targetUid = snap.docs[0].data().uid;
+
+                            const curFriendRef = doc(db, "users", currentUid, "friends", targetUid);
+                            const curFriendSnap = await getDoc(curFriendRef);
+                            if (curFriendSnap.exists() && curFriendSnap.data().reqStatus === "blocked") {
+                                alert("You have blocked this user. Unblock them first.");
+                                return;
+                            }
+                            const targetFriendRef = doc(db, "users", targetUid, "friends", currentUid);
+                            const targetFriendSnap = await getDoc(targetFriendRef);
+                            if (targetFriendSnap.exists() && targetFriendSnap.data().reqStatus === "blocked") {
+                                alert("You cannot add this user to the group.");
+                                return;
+                            }
+
+                            await postSystemMessage(mid, "add_member_request", targetUid, "add_member_request");
+                            alert("Member addition request sent.");
+                            chatsettingmenu.classList.remove("show");
+                        } catch (err) {
+                            alert(err.message || "Error requesting addition.");
+                        }
+                    };
+
+                    actionsSection.appendChild(requestAdminBtn);
+                    actionsSection.appendChild(requestAddBtn);
+
+                } else if (currentRole === "admin" || currentRole === "owner") {
+                    const addDirectBtn = document.createElement("button");
+                    addDirectBtn.className = "action-btn";
+                    addDirectBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <line x1="19" y1="8" x2="19" y2="14"></line>
+                            <line x1="16" y1="11" x2="22" y2="11"></line>
+                        </svg>
+                        Add Member Directly
+                    `;
+                    addDirectBtn.onclick = async () => {
+                        const username = prompt("Enter username to add directly:");
+                        if (!username) return;
+
+                        try {
+                            const uQuery = query(collection(db, "users"), where("username", "==", username.trim().toLowerCase()));
+                            const snap = await getDocs(uQuery);
+                            if (snap.empty) {
+                                alert("User not found.");
+                                return;
+                            }
+                            const targetUid = snap.docs[0].data().uid;
+
+                            const curFriendRef = doc(db, "users", currentUid, "friends", targetUid);
+                            const curFriendSnap = await getDoc(curFriendRef);
+                            if (curFriendSnap.exists() && curFriendSnap.data().reqStatus === "blocked") {
+                                alert("You have blocked this user. Unblock them first.");
+                                return;
+                            }
+                            const targetFriendRef = doc(db, "users", targetUid, "friends", currentUid);
+                            const targetFriendSnap = await getDoc(targetFriendRef);
+                            if (targetFriendSnap.exists() && targetFriendSnap.data().reqStatus === "blocked") {
+                                alert("You cannot add this user to the group.");
+                                return;
+                            }
+
+                            await setDoc(doc(db, "chats", mid, "members", targetUid), {
+                                uid: targetUid,
+                                role: "member",
+                                joined: serverTimestamp()
+                            });
+                            await updateDoc(doc(db, "users", targetUid), {
+                                chats: arrayUnion(mid)
+                            });
+                            await postSystemMessage(mid, "member_joined", targetUid, "member_joined");
+                            alert("Member added successfully!");
+                            chatsettingmenu.classList.remove("show");
+                        } catch (err) {
+                            alert(err.message || "Error adding member.");
+                        }
+                    };
+                    actionsSection.appendChild(addDirectBtn);
+                }
+
+                const leaveBtn = document.createElement("button");
+                leaveBtn.className = "action-btn danger";
+                leaveBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    Leave Group
+                `;
+                leaveBtn.onclick = async () => {
+                    if (currentRole === "owner") {
+                        const groupMembersSnap = await getDocs(collection(db, "chats", mid, "members"));
+                        if (groupMembersSnap.size > 1) {
+                            alert("You must transfer ownership to another member before leaving.");
+                            return;
+                        }
+                        const confirmDel = confirm("You are the only member left. Leaving will delete this group permanently. Proceed?");
+                        if (confirmDel) {
+                            await deleteGroupChatRef(mid);
+                        }
+                        return;
+                    }
+
+                    const confirmLeave = confirm("Are you sure you want to leave this group?");
+                    if (confirmLeave) {
+                        try {
+                            await deleteDoc(doc(db, "chats", mid, "members", currentUid));
+                            await updateDoc(doc(db, "users", currentUid), {
+                                chats: arrayRemove(mid)
+                            });
+                            await postSystemMessage(mid, "member_left", null, "member_left");
+                            
+                            document.getElementById("msg-list").innerHTML = "";
+                            document.getElementById("msg-header").classList.remove("show");
+                            document.getElementById("msg-input-bar").classList.remove("show");
+                            selectedchat = null;
+                            if (unsubscribe) unsubscribe();
+                            notselected = true;
+                            chatsettingmenu.classList.remove("show");
+                        } catch (err) {
+                            alert(err.message || "Error leaving group.");
+                        }
+                    }
+                };
+                actionsSection.appendChild(leaveBtn);
+
+                if (currentRole === "owner") {
+                    const deleteGroupBtn = document.createElement("button");
+                    deleteGroupBtn.className = "action-btn danger";
+                    deleteGroupBtn.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                        Delete Group
+                    `;
+                    deleteGroupBtn.onclick = async () => {
+                        const confirmDelete = confirm("WARNING: Deleting this group is non-reversible. Are you sure you want to delete this group chat?");
+                        if (confirmDelete) {
+                            await deleteGroupChatRef(mid);
+                        }
+                    };
+                    actionsSection.appendChild(deleteGroupBtn);
+                }
+
+                menu.appendChild(actionsSection);
+            }
+        };
+
+        chatname.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isShown = chatsettingmenu.classList.toggle("show");
+            if (isShown) {
+                renderChatSettings(selectedchat, user.uid);
+            }
+        });
+
+        chatsettingmenu.addEventListener("click", (e) => {
+            e.stopPropagation();
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!chatsettingmenu.contains(e.target) && 
+                !chatname.contains(e.target) && 
+                !e.target.closest(".member-actions-modal")) {
+                chatsettingmenu.classList.remove("show");
             }
         });
     })
