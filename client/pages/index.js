@@ -11,6 +11,95 @@ import { getUsername, getfullName, getEmail, getDob } from "/client/components/o
 import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat, blockUser, unblockUser } from "/client/components/chat/friendsService.js";
 import { updateUsername, updateFullName, updateUserEmail, updateDob } from "/client/components/otherFunctions/updateUserProfile.js";
 
+// Ã¢â€â‚¬Ã¢â€â‚¬ Toast notification system Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+const _toastContainer = document.createElement("div");
+_toastContainer.id = "toast-container";
+document.body.appendChild(_toastContainer);
+
+const _toastIcons = {
+    success: `<svg class="toast-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`,
+    error:   `<svg class="toast-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+    info:    `<svg class="toast-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+    warning: `<svg class="toast-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`,
+};
+
+const _toastTitles = {
+    success: "Success",
+    error:   "Error",
+    info:    "Info",
+    warning: "Warning",
+};
+
+function showToast(message, type = "info", duration = 4000) {
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type}`;
+    toast.innerHTML = `
+        ${_toastIcons[type] || _toastIcons.info}
+        <div class="toast-body">
+            <div class="toast-title">${_toastTitles[type] || "Notice"}</div>
+            <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close" aria-label="Dismiss">&#x2715;</button>
+    `;
+
+    const closeBtn = toast.querySelector(".toast-close");
+    const dismiss = () => {
+        toast.classList.remove("show");
+        toast.classList.add("hide");
+        toast.addEventListener("transitionend", () => toast.remove(), { once: true });
+    };
+    closeBtn.addEventListener("click", dismiss);
+
+    _toastContainer.appendChild(toast);
+    // Trigger entrance animation on next frame
+    requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add("show")));
+
+    if (duration > 0) {
+        setTimeout(dismiss, duration);
+    }
+}
+// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+
+// ── Custom Confirm Dialog ────────────────────────────────────────────
+const _confirmIcons = {
+    danger:  `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>`,
+    warning: `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+    info:    `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+};
+
+function showConfirm({ title = "Are you sure?", message = "", confirmText = "Confirm", cancelText = "Cancel", type = "danger" } = {}) {
+    return new Promise((resolve) => {
+        const overlay = document.createElement("div");
+        overlay.className = "confirm-overlay";
+        const iconType = type === "danger" ? "danger" : type === "warning" ? "warning" : "info";
+        const btnClass = type === "danger" ? "confirm-danger" : "confirm-ok";
+        overlay.innerHTML = `
+            <div class="confirm-dialog">
+                <div class="confirm-dialog-icon ${iconType}">
+                    ${_confirmIcons[iconType] || _confirmIcons.danger}
+                </div>
+                <div class="confirm-dialog-title">${title}</div>
+                <div class="confirm-dialog-message">${message}</div>
+                <div class="confirm-dialog-actions">
+                    <button class="confirm-btn cancel" id="_conf-cancel">${cancelText}</button>
+                    <button class="confirm-btn ${btnClass}" id="_conf-ok">${confirmText}</button>
+                </div>
+            </div>
+        `;
+        const close = (result) => {
+            overlay.classList.remove("show");
+            overlay.addEventListener("transitionend", () => overlay.remove(), { once: true });
+            resolve(result);
+        };
+        overlay.querySelector("#_conf-cancel").addEventListener("click", () => close(false));
+        overlay.querySelector("#_conf-ok").addEventListener("click",    () => close(true));
+        overlay.addEventListener("click", (e) => { if (e.target === overlay) close(false); });
+        document.body.appendChild(overlay);
+        requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add("show")));
+    });
+}
+// ────────────────────────────────────────────────────────────────────
+
 document.addEventListener("DOMContentLoaded", () => {
     onAuthStateChanged(auth, async (user) => {
         if (!user) {
@@ -371,8 +460,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         const friendUid = e.currentTarget.getAttribute("data-uid");
                         const friendName = e.currentTarget.getAttribute("data-fullname");
                         
-                        const confirmBlock = confirm(`Are you sure you want to block ${friendName}? This will remove them from your friends, reject future requests, and permanently delete your private chat.`);
-                        if (confirmBlock) {
+                        if (await showConfirm({ title: "Block User", message: `Are you sure you want to block <strong>${friendName}</strong>? This will remove them from your friends, reject future requests, and permanently delete your private chat.`, confirmText: "Block", type: "danger" })) {
                             try {
                                 await blockUser(currentUserInfo, friendUid);
                                 if (selectedchat) {
@@ -387,7 +475,7 @@ document.addEventListener("DOMContentLoaded", () => {
                                     }
                                 }
                             } catch (err) {
-                                alert(err.message || "Error blocking user.");
+                                showToast(err.message || "Error blocking user.", "error");
                             }
                         }
                     });
@@ -576,7 +664,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             e.target.textContent = "Unblocking...";
                             await unblockUser(currentUserInfo, targetUid);
                         } catch (err) {
-                            alert(err.message || "Error unblocking user.");
+                            showToast(err.message || "Error unblocking user.", "error");
                         }
                     });
                     blockedListContainer.appendChild(li);
@@ -828,9 +916,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (unsubscribe) unsubscribe();
                 notselected = true;
                 chatsettingmenu.classList.remove("show");
-                alert("Group chat deleted.");
+                showToast("Group chat deleted.", "success");
             } catch (err) {
-                alert("Error deleting group chat: " + err.message);
+                showToast("Error deleting group chat: " + err.message, "error");
             }
         };
 
@@ -864,10 +952,10 @@ document.addEventListener("DOMContentLoaded", () => {
                         addFriendBtn.disabled = true;
                         addFriendBtn.textContent = "Sending...";
                         await sendFriendRequest(currentUserInfo, targetUsername, "Hi! We are in the same group chat.");
-                        alert("Friend request sent!");
+                        showToast("Friend request sent!", "success");
                         modal.remove();
                     } catch (err) {
-                        alert(err.message || "Error sending friend request.");
+                        showToast(err.message || "Error sending friend request.", "error");
                         addFriendBtn.disabled = false;
                         addFriendBtn.textContent = "Send Friend Request";
                     }
@@ -879,15 +967,14 @@ document.addEventListener("DOMContentLoaded", () => {
             blockBtn.className = "action-btn danger";
             blockBtn.textContent = "Block User";
             blockBtn.onclick = async () => {
-                const confirmBlock = confirm(`Are you sure you want to block ${targetFullName}? They will be removed from friends and you will not see them in friends list.`);
-                if (confirmBlock) {
+                if (await showConfirm({ title: "Block User", message: `Are you sure you want to block <strong>${targetFullName}</strong>? They will be removed from your friends list.`, confirmText: "Block", type: "danger" })) {
                     try {
                         await blockUser(currentUserInfo, targetUid);
-                        alert("User blocked.");
+                        showToast("User blocked.", "success");
                         modal.remove();
                         renderChatSettings(selectedchat, user.uid);
                     } catch (err) {
-                        alert(err.message || "Error blocking user.");
+                        showToast(err.message || "Error blocking user.", "error");
                     }
                 }
             };
@@ -901,7 +988,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     promoteBtn.onclick = async () => {
                         await updateDoc(doc(db, "chats", mid, "members", targetUid), { role: "admin" });
                         await postSystemMessage(mid, "promoted_admin", targetUid, "promoted_admin");
-                        alert("Promoted to Admin!");
+                        showToast("Promoted to Admin!", "success");
                         modal.remove();
                         renderChatSettings(selectedchat, user.uid);
                     };
@@ -913,7 +1000,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     demoteBtn.onclick = async () => {
                         await updateDoc(doc(db, "chats", mid, "members", targetUid), { role: "member" });
                         await postSystemMessage(mid, "removed_admin", targetUid, "removed_admin");
-                        alert("Demoted to Member!");
+                        showToast("Demoted to Member!", "success");
                         modal.remove();
                         renderChatSettings(selectedchat, user.uid);
                     };
@@ -924,14 +1011,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 transferBtn.className = "action-btn danger";
                 transferBtn.textContent = "Transfer Ownership";
                 transferBtn.onclick = async () => {
-                    const confirmTransfer = confirm(`Are you sure you want to transfer ownership to ${targetFullName}? You will be demoted to Admin.`);
-                    if (confirmTransfer) {
+                    if (await showConfirm({ title: "Transfer Ownership", message: `Transfer ownership to <strong>${targetFullName}</strong>? You will be demoted to Admin.`, confirmText: "Transfer", type: "warning" })) {
                         const batch = writeBatch(db);
                         batch.update(doc(db, "chats", mid, "members", targetUid), { role: "owner" });
                         batch.update(doc(db, "chats", mid, "members", user.uid), { role: "admin" });
                         await batch.commit();
                         await postSystemMessage(mid, "owner_transfer", targetUid, "owner_transfer");
-                        alert("Ownership transferred!");
+                        showToast("Ownership transferred!", "success");
                         modal.remove();
                         renderChatSettings(selectedchat, user.uid);
                     }
@@ -945,12 +1031,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 kickBtn.className = "action-btn danger";
                 kickBtn.textContent = "Kick Member";
                 kickBtn.onclick = async () => {
-                    const confirmKick = confirm(`Are you sure you want to kick ${targetFullName} from this group?`);
-                    if (confirmKick) {
+                    if (await showConfirm({ title: "Kick Member", message: `Remove <strong>${targetFullName}</strong> from this group?`, confirmText: "Kick", type: "danger" })) {
                         await deleteDoc(doc(db, "chats", mid, "members", targetUid));
                         await updateDoc(doc(db, "users", targetUid), { chats: arrayRemove(mid) });
                         await postSystemMessage(mid, "kicked", targetUid, "kicked");
-                        alert("Member kicked!");
+                        showToast("Member kicked!", "success");
                         modal.remove();
                         renderChatSettings(selectedchat, user.uid);
                     }
@@ -1057,13 +1142,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     Delete Chat
                 `;
                 deleteBtn.onclick = async () => {
-                    const confirmDel = confirm("Are you sure you want to request deletion of this chat? This will send a request to the other user.");
-                    if (confirmDel) {
+                    if (await showConfirm({ title: "Request Chat Deletion", message: "This will send a deletion request to the other user. The chat will only be deleted once they accept.", confirmText: "Send Request", type: "warning" })) {
                         try {
                             await postSystemMessage(mid, "delete_request", null, "delete_request");
                             chatsettingmenu.classList.remove("show");
                         } catch (err) {
-                            alert(err.message || "Error request delete.");
+                            showToast(err.message || "Error request delete.", "error");
                         }
                     }
                 };
@@ -1078,8 +1162,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     Block User
                 `;
                 blockBtn.onclick = async () => {
-                    const confirmBlock = confirm("Are you sure you want to block this user? This will delete the private chat and remove them from your friends.");
-                    if (confirmBlock) {
+                    if (await showConfirm({ title: "Block User", message: "This will permanently delete your private chat and remove them from your friends.", confirmText: "Block", type: "danger" })) {
                         try {
                             await blockUser(currentUserInfo, otherUid);
                             document.getElementById("msg-list").innerHTML = "";
@@ -1090,7 +1173,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             notselected = true;
                             chatsettingmenu.classList.remove("show");
                         } catch (err) {
-                            alert(err.message || "Error blocking user.");
+                            showToast(err.message || "Error blocking user.", "error");
                         }
                     }
                 };
@@ -1155,10 +1238,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     requestAdminBtn.onclick = async () => {
                         try {
                             await postSystemMessage(mid, "admin_request", null, "admin_request");
-                            alert("Admin request sent.");
+                            showToast("Admin request sent.", "success");
                             chatsettingmenu.classList.remove("show");
                         } catch (err) {
-                            alert(err.message || "Error requesting admin.");
+                            showToast(err.message || "Error requesting admin.", "error");
                         }
                     };
 
@@ -1181,7 +1264,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             const uQuery = query(collection(db, "users"), where("username", "==", username.trim().toLowerCase()));
                             const snap = await getDocs(uQuery);
                             if (snap.empty) {
-                                alert("User not found.");
+                                showToast("User not found.", "warning");
                                 return;
                             }
                             const targetUid = snap.docs[0].data().uid;
@@ -1189,21 +1272,21 @@ document.addEventListener("DOMContentLoaded", () => {
                             const curFriendRef = doc(db, "users", currentUid, "friends", targetUid);
                             const curFriendSnap = await getDoc(curFriendRef);
                             if (curFriendSnap.exists() && curFriendSnap.data().reqStatus === "blocked") {
-                                alert("You have blocked this user. Unblock them first.");
+                                showToast("You have blocked this user. Unblock them first.", "warning");
                                 return;
                             }
                             const targetFriendRef = doc(db, "users", targetUid, "friends", currentUid);
                             const targetFriendSnap = await getDoc(targetFriendRef);
                             if (targetFriendSnap.exists() && targetFriendSnap.data().reqStatus === "blocked") {
-                                alert("You cannot add this user to the group.");
+                                showToast("You cannot add this user to the group.", "warning");
                                 return;
                             }
 
                             await postSystemMessage(mid, "add_member_request", targetUid, "add_member_request");
-                            alert("Member addition request sent.");
+                            showToast("Member addition request sent.", "success");
                             chatsettingmenu.classList.remove("show");
                         } catch (err) {
-                            alert(err.message || "Error requesting addition.");
+                            showToast(err.message || "Error requesting addition.", "error");
                         }
                     };
 
@@ -1230,7 +1313,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             const uQuery = query(collection(db, "users"), where("username", "==", username.trim().toLowerCase()));
                             const snap = await getDocs(uQuery);
                             if (snap.empty) {
-                                alert("User not found.");
+                                showToast("User not found.", "warning");
                                 return;
                             }
                             const targetUid = snap.docs[0].data().uid;
@@ -1238,13 +1321,13 @@ document.addEventListener("DOMContentLoaded", () => {
                             const curFriendRef = doc(db, "users", currentUid, "friends", targetUid);
                             const curFriendSnap = await getDoc(curFriendRef);
                             if (curFriendSnap.exists() && curFriendSnap.data().reqStatus === "blocked") {
-                                alert("You have blocked this user. Unblock them first.");
+                                showToast("You have blocked this user. Unblock them first.", "warning");
                                 return;
                             }
                             const targetFriendRef = doc(db, "users", targetUid, "friends", currentUid);
                             const targetFriendSnap = await getDoc(targetFriendRef);
                             if (targetFriendSnap.exists() && targetFriendSnap.data().reqStatus === "blocked") {
-                                alert("You cannot add this user to the group.");
+                                showToast("You cannot add this user to the group.", "warning");
                                 return;
                             }
 
@@ -1257,10 +1340,10 @@ document.addEventListener("DOMContentLoaded", () => {
                                 chats: arrayUnion(mid)
                             });
                             await postSystemMessage(mid, "member_joined", targetUid, "member_joined");
-                            alert("Member added successfully!");
+                            showToast("Member added successfully!", "success");
                             chatsettingmenu.classList.remove("show");
                         } catch (err) {
-                            alert(err.message || "Error adding member.");
+                            showToast(err.message || "Error adding member.", "error");
                         }
                     };
                     actionsSection.appendChild(addDirectBtn);
@@ -1280,18 +1363,16 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (currentRole === "owner") {
                         const groupMembersSnap = await getDocs(collection(db, "chats", mid, "members"));
                         if (groupMembersSnap.size > 1) {
-                            alert("You must transfer ownership to another member before leaving.");
+                            showToast("You must transfer ownership to another member before leaving.", "warning");
                             return;
                         }
-                        const confirmDel = confirm("You are the only member left. Leaving will delete this group permanently. Proceed?");
-                        if (confirmDel) {
+                        if (await showConfirm({ title: "Delete Group", message: "You are the only member left. Leaving will permanently delete this group and all its messages.", confirmText: "Delete & Leave", type: "danger" })) {
                             await deleteGroupChatRef(mid);
                         }
                         return;
                     }
 
-                    const confirmLeave = confirm("Are you sure you want to leave this group?");
-                    if (confirmLeave) {
+                    if (await showConfirm({ title: "Leave Group", message: "Are you sure you want to leave this group? You will no longer have access to its messages.", confirmText: "Leave", type: "warning" })) {
                         try {
                             await deleteDoc(doc(db, "chats", mid, "members", currentUid));
                             await updateDoc(doc(db, "users", currentUid), {
@@ -1307,7 +1388,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             notselected = true;
                             chatsettingmenu.classList.remove("show");
                         } catch (err) {
-                            alert(err.message || "Error leaving group.");
+                            showToast(err.message || "Error leaving group.", "error");
                         }
                     }
                 };
@@ -1324,8 +1405,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         Delete Group
                     `;
                     deleteGroupBtn.onclick = async () => {
-                        const confirmDelete = confirm("WARNING: Deleting this group is non-reversible. Are you sure you want to delete this group chat?");
-                        if (confirmDelete) {
+                        if (await showConfirm({ title: "Delete Group", message: "This action is irreversible. All messages and members will be permanently removed.", confirmText: "Delete Group", type: "danger" })) {
                             await deleteGroupChatRef(mid);
                         }
                     };
@@ -1357,3 +1437,5 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     })
 })
+
+
