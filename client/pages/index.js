@@ -2,16 +2,14 @@ import { auth, db } from "/client/firebase/firebase.js";
 import { onAuthStateChanged,signOut } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import { collection, getDocs, query, onSnapshot, orderBy, where, doc, getDoc, updateDoc, setDoc, deleteDoc, writeBatch, arrayRemove, arrayUnion, serverTimestamp, addDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { displayChats } from "/client/components/chat-list/displaychats.js";
-import { getmid } from "/client/components/messages/getmid.js";
 import { sendmsg } from "/client/components/messages/sendmsg.js";
 import { displaynewmessage } from "/client/components/messages/displaynewmessages.js"
 import { initAddChats } from "/client/components/chat/addChats.js";
-import { getchatlist,dname, getmidchatlist } from "/client/components/chat-list/getchatlist.js";
 import { getUsername, getfullName, getEmail, getDob } from "/client/components/otherFunctions/getUserData.js";
 import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat, blockUser, unblockUser } from "/client/components/chat/friendsService.js";
 import { updateUsername, updateFullName, updateUserEmail, updateDob } from "/client/components/otherFunctions/updateUserProfile.js";
 
-// Ã¢â€â‚¬Ã¢â€â‚¬ Toast notification system Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// Toast notification system
 const _toastContainer = document.createElement("div");
 _toastContainer.id = "toast-container";
 document.body.appendChild(_toastContainer);
@@ -58,7 +56,6 @@ function showToast(message, type = "info", duration = 4000) {
         setTimeout(dismiss, duration);
     }
 }
-// Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 
 // ── Custom Confirm Dialog ────────────────────────────────────────────
 const _confirmIcons = {
@@ -464,7 +461,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             try {
                                 await blockUser(currentUserInfo, friendUid);
                                 if (selectedchat) {
-                                    const openMid = await getmid(selectedchat);
+                                    const openMid = document.getElementById("chat-name").getAttribute("mid");
                                     if (!openMid) {
                                         document.getElementById("msg-list").innerHTML = "";
                                         document.getElementById("msg-header").classList.remove("show");
@@ -494,18 +491,24 @@ document.addEventListener("DOMContentLoaded", () => {
                             // Hide friends hover menu
                             friendsMenu.style.display = "none";
                             // Highlight the newly created/opened chat
-                            const chatlist = await getchatlist(user.uid)
-                            let chat 
-                            for (const i in chatlist) {
-                                if(mid == getmidchatlist(chatlist[i])){
-                                    chat = chatlist[i]
-                                    break
-                                }
-                            }
-                            let list = document.querySelectorAll('#chats-list li')
-                            list.forEach(item => {
-                                if(item.textContent == dname(chat)){
-                                    item.click()
+                            // const chatlist = await getchatlist(user.uid)
+                            // let chat 
+                            // for (const i in chatlist) {
+                            //     if(mid == getmidchatlist(chatlist[i])){
+                            //         chat = chatlist[i]
+                            //         break
+                            //     }
+                            // }
+                            // let list = document.querySelectorAll('#chats-list li')
+                            // list.forEach(item => {
+                            //     if(item.textContent == dname(chat)){
+                            //         item.click()
+                            //     }
+                            // })
+                            const chatlist = document.querySelectorAll('#chats-list li')
+                            chatlist.forEach((chatt)=>{
+                                if(chatt.getAttribute('mid')==mid){
+                                    chatt.click()
                                 }
                             })
                         } catch (err) {
@@ -770,6 +773,7 @@ document.addEventListener("DOMContentLoaded", () => {
             let chat = document.querySelectorAll("#chat-name")
             chat.forEach((chat) => {
                 chat.innerHTML = selectedchat;
+                chat.setAttribute('mid', mid)
             })
             document.getElementById("msg-list").innerHTML = "";
             if (msginputEl) {
@@ -1110,11 +1114,10 @@ document.addEventListener("DOMContentLoaded", () => {
             };
         };
 
-        const renderChatSettings = async (chatNameValue, currentUid) => {
+        const renderChatSettings = async (mid, currentUid, chatNameValue) => {
             const menu = document.getElementById("chat-setting-menu");
-            if (!menu || !chatNameValue) return;
+            if (!menu || !mid) return;
 
-            const mid = await getmid(chatNameValue);
             if (!mid) {
                 menu.innerHTML = `<p style="padding: 10px; font-size: 14px;">Error loading settings</p>`;
                 appendChatSettingHeader(menu);
@@ -1477,7 +1480,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const willOpen = !chatsettingmenu.classList.contains("show");
             if (willOpen) {
                 openChatSettingMenu();
-                renderChatSettings(selectedchat, user.uid);
+                renderChatSettings(document.getElementById("chat-name").getAttribute("mid"), user.uid, selectedchat);
             } else {
                 closeChatSettingMenu();
             }

@@ -286,6 +286,9 @@ body{
 .chat-name{
     display: block;
 }
+.chat-name:hover{
+    cursor: pointer;
+}
 /* Modern Glassmorphic Chat Setting Menu */
 .chat-setting-menu {
     position: absolute;
@@ -1284,7 +1287,7 @@ body{
         white-space: nowrap;
         padding-right: 12px;
     }
-
+    
     .left-bar {
         padding-bottom: env(safe-area-inset-bottom, 0px);
     }
