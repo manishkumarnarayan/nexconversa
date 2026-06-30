@@ -13,15 +13,20 @@ async function addUser(user) {
         const len = 10;
         return Math.random().toString(36).substring(2, 2 + len);
     };
+    const usernamee = username()
     await setDoc(doc(db, "users", user.uid), {
         pfp: user.photoURL,
         fullName: user.displayName,
-        username: username(),
+        username: usernamee,
         email: user.email,
         uid: user.uid,
         access: "user",
+        dob: null,
         friends : ["none"],
     });
+    await setDoc(doc(db,'usernames',user.uid),{
+        username : usernamee
+    })
 }
 
 function signinGoogle(){

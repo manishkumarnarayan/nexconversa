@@ -42,5 +42,8 @@ export function getDateFromTimestamp(timestamp) {
 
 export async function getDob(uid) {
     const data = await getData(uid)
+    if (date.dob==null) {
+        return null
+    }
     return getDateFromTimestamp(data.dob)
 }

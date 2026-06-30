@@ -121,7 +121,9 @@ document.addEventListener("DOMContentLoaded", () => {
         emailInput.placeholder = await getEmail(user.uid)
         const dobTimestamp = await getDob(user.uid)
         const dobInput = document.getElementById('dob-input')
-        dobInput.value = dobTimestamp
+        if (dobTimestamp!=null) {
+            dobInput.value = dobTimestamp
+        }
         dobInput.addEventListener('focus',async()=>{
             dobInput.showPicker()
         })

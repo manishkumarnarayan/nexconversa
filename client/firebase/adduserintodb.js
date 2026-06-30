@@ -18,6 +18,9 @@ async function addUser(usernamei,name,pfp_url,emaili,uidi,dob) {
         dob : ts,
         timeJoined : Timestamp.now()
     });
+    await setDoc(doc(db,'usernames',uidi),{
+        username : usernamei
+    })
 }
 
 export {addUser};
