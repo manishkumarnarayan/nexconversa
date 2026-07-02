@@ -71,7 +71,7 @@ document.getElementById("signup-btn").addEventListener("click", async () => {
             dob
         );
 
-        window.location.href = "/client/pages/index.html";
+        window.location.href = "/client/index.html";
 
     } catch (error) {
         console.error(error);

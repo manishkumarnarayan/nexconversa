@@ -12,7 +12,7 @@ document.getElementById("login-btn").addEventListener("click", () => {
             const user = userCredential.user;
             console.log("User logged in:", user);
             setTimeout(() => {
-                window.location.href = "/client/pages/index.html";
+                window.location.href = "/client/index.html";
             }, 1000);
         })
         .catch((error) => {

@@ -39,7 +39,7 @@ function signinGoogle(){
         }
         else{
             setTimeout(() => {
-                window.location.href = "client/pages/index.html";
+                window.location.href = "client/index.html";
             }, 1000);
         }
     })
