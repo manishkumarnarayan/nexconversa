@@ -3,51 +3,51 @@ import {
     GoogleAuthProvider,
     signInWithPopup,
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+
 import {
+    doc,
     setDoc,
-    doc
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
+function generateUsername() {
+    return Math.random().toString(36).slice(2, 12);
+}
+
 async function addUser(user) {
-    const username = () => {
-        const len = 10;
-        return Math.random().toString(36).substring(2, 2 + len);
-    };
-    const usernamee = username()
+    const username = generateUsername();
+
     await setDoc(doc(db, "users", user.uid), {
         pfp: user.photoURL,
         fullName: user.displayName,
-        username: usernamee,
+        username,
         email: user.email,
         uid: user.uid,
         access: "user",
         dob: null,
-        friends : ["none"],
+        friends: ["none"],
     });
-    await setDoc(doc(db,'usernames',user.uid),{
-        username : usernamee
-    })
+
+    await setDoc(doc(db, "usernames", user.uid), {
+        username,
+    });
 }
 
-function signinGoogle(){
-    const provider = new GoogleAuthProvider();
-    const sign = signInWithPopup(auth, provider)
-    .then((result) => {
+async function signinGoogle() {
+    try {
+        const provider = new GoogleAuthProvider();
+
+        const result = await signInWithPopup(auth, provider);
         const user = result.user;
-        if (result._tokenResponse.isNewUser){
-            addUser(user);
+
+        if (result._tokenResponse.isNewUser) {
+            await addUser(user);
         }
-        else{
-            setTimeout(() => {
-                window.location.href = "client/index.html";
-            }, 1000);
-        }
-    })
-    .catch((error) => {
-        const errorCode = error.code;
-        const errorMessage = error.message;
-        console.log("Error:", errorCode, errorMessage);
-    });
+
+        window.location.href = "/index.html";
+
+    } catch (error) {
+        console.error(error.code, error.message);
+    }
 }
 
 export { signinGoogle };
