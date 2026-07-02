@@ -2956,3 +2956,11 @@ body{
     transform: translateY(-1px);
 }
 
+#imageOptions{
+    display: flex;
+    flex-direction: row;
+    justify-items: center;
+    align-items: center;
+}
+
+

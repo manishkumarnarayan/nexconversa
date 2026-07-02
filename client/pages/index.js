@@ -7,7 +7,7 @@ import { displaynewmessage } from "/client/components/messages/displaynewmessage
 import { initAddChats } from "/client/components/chat/addChats.js";
 import { getUsername, getfullName, getEmail, getDob } from "/client/components/otherFunctions/getUserData.js";
 import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat, blockUser, unblockUser } from "/client/components/chat/friendsService.js";
-import { updateUsername, updateFullName, updateUserEmail, updateDob } from "/client/components/otherFunctions/updateUserProfile.js";
+import { updateUsername, updateFullName, updateUserEmail, updateDob, updatePfp } from "/client/components/otherFunctions/updateUserProfile.js";
 
 // Toast notification system
 const _toastContainer = document.createElement("div");
@@ -114,8 +114,16 @@ document.addEventListener("DOMContentLoaded", () => {
             })
         }
         const imageInput = document.getElementById("imageInput");
+        const resetPfp = document.getElementById('resetImg');
         const imageBtn = document.getElementById("imageBtn");
 
+        resetPfp.addEventListener('click',async () => {
+            let pfpp = await updatePfp(user.uid,'https://res.cloudinary.com/dluqa1ct0/image/upload/v1779180098/pfp_jcxqp6.jpg')
+            let pfpref = document.querySelectorAll('#profile-pic')
+            pfpref.forEach((e)=>{
+                e.src = pfpp
+            })
+        })
         // Open the file picker
         imageBtn.addEventListener("click", () => {
             imageInput.click();
@@ -128,14 +136,19 @@ document.addEventListener("DOMContentLoaded", () => {
             const formData = new FormData();
             formData.append("image", imageInput.files[0]);
 
-            const response = await fetch("http://127.0.0.1:5000/upload", {
+            const response = await fetch("https://chatsite-ejzt.onrender.com/upload", {
                 method: "POST",
                 body: formData
             });
 
             const data = await response.json();
 
-            console.log(data);
+            let pfpp = await updatePfp(user.uid,data.url);
+            console.log(pfpp)
+            let pfpref = document.querySelectorAll('#profile-pic')
+            pfpref.forEach((e)=>{
+                e.src = pfpp
+            })
         });
         const usernameInput = document.getElementById('username-input')
         const fullNameInput = document.getElementById('full-name-input')

@@ -139,11 +139,16 @@ async function updateDob(uid, dob){
 }
 
 async function updatePfp(uid, pfp){
-    const userRef = doc(db, "users", uid)
-    await updateDoc(userRef, {
-        pfp: pfp
+    return new Promise(async (resolve, reject)=>{
+        const userRef = doc(db, "users", uid)
+        await updateDoc(userRef, {
+            pfp: pfp
+        })
+        resolve(pfp)
     })
 }
+
+
 
 export { updateUsername, updateFullName, updateUserEmail, updateDob, updatePfp }
 
