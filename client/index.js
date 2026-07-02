@@ -1,13 +1,13 @@
-import { auth, db } from "/client/firebase/firebase.js";
+import { auth, db } from "/firebase/firebase.js";
 import { onAuthStateChanged,signOut } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 import { collection, getDocs, query, onSnapshot, orderBy, where, doc, getDoc, updateDoc, setDoc, deleteDoc, writeBatch, arrayRemove, arrayUnion, serverTimestamp, addDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
-import { displayChats } from "/client/components/chat-list/displaychats.js";
-import { sendmsg } from "/client/components/messages/sendmsg.js";
-import { displaynewmessage } from "/client/components/messages/displaynewmessages.js"
-import { initAddChats } from "/client/components/chat/addChats.js";
-import { getUsername, getfullName, getEmail, getDob } from "/client/components/otherFunctions/getUserData.js";
-import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat, blockUser, unblockUser } from "/client/components/chat/friendsService.js";
-import { updateUsername, updateFullName, updateUserEmail, updateDob, updatePfp } from "/client/components/otherFunctions/updateUserProfile.js";
+import { displayChats } from "/components/chat-list/displaychats.js";
+import { sendmsg } from "/components/messages/sendmsg.js";
+import { displaynewmessage } from "/components/messages/displaynewmessages.js"
+import { initAddChats } from "/components/chat/addChats.js";
+import { getUsername, getfullName, getEmail, getDob } from "/components/otherFunctions/getUserData.js";
+import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat, blockUser, unblockUser } from "/components/chat/friendsService.js";
+import { updateUsername, updateFullName, updateUserEmail, updateDob, updatePfp } from "/components/otherFunctions/updateUserProfile.js";
 
 // Toast notification system
 const _toastContainer = document.createElement("div");
