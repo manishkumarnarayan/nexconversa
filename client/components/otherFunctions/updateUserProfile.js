@@ -140,9 +140,15 @@ async function updateDob(uid, dob){
 
 async function updatePfp(uid, pfp){
     return new Promise(async (resolve, reject)=>{
+        let oldpfp = document.getElementById('profile-pic').src
         const userRef = doc(db, "users", uid)
         await updateDoc(userRef, {
-            pfp: pfp
+            pfp: pfp,
+            pfpchangelog: arrayUnion({
+                oldpfp: oldpfp,
+                newpfp: pfp,
+                timestamp: Timestamp.now()
+            })
         })
         resolve(pfp)
     })

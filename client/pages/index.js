@@ -144,7 +144,6 @@ document.addEventListener("DOMContentLoaded", () => {
             const data = await response.json();
 
             let pfpp = await updatePfp(user.uid,data.url);
-            console.log(pfpp)
             let pfpref = document.querySelectorAll('#profile-pic')
             pfpref.forEach((e)=>{
                 e.src = pfpp
