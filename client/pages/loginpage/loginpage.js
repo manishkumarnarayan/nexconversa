@@ -2,7 +2,7 @@ import { auth , db } from "/firebase/firebase.js";
 import {
     signInWithEmailAndPassword,
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import { signinGoogle, handleRedirectResult } from "/firebase/signin-google.js";
+import { signinGoogle } from "/firebase/signin-google.js";
 
 document.getElementById("login-btn").addEventListener("click", () => {
     const email = document.getElementById("email").value;
@@ -22,7 +22,6 @@ document.getElementById("login-btn").addEventListener("click", () => {
         });
 });
 
-handleRedirectResult()
 document.getElementById("google-btn").addEventListener("click", () => {
     signinGoogle();
 });

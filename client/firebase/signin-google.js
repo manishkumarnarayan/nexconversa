@@ -1,8 +1,7 @@
 import { auth, db } from "/firebase/firebase.js";
 import {
     GoogleAuthProvider,
-    signInWithRedirect,
-    getRedirectResult,
+    signInWithPopup,
     getAdditionalUserInfo,
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 
@@ -21,7 +20,7 @@ async function addUser(user) {
     await setDoc(doc(db, "users", user.uid), {
         pfp: user.photoURL,
         fullName: user.displayName,
-        username,
+        username: username,
         email: user.email,
         uid: user.uid,
         access: "user",
@@ -34,23 +33,11 @@ async function addUser(user) {
     });
 }
 
-// Call this when the "Sign in with Google" button is clicked.
-// It navigates the whole page to Google — it does NOT return a result directly.
-function signinGoogle() {
-    const provider = new GoogleAuthProvider();
-    signInWithRedirect(auth, provider);
-}
-
-// Call this once, on every page load of the page(s) that can initiate sign-in
-// (e.g. loginpage.js), BEFORE the user clicks anything. It checks whether the
-// user just landed back on this page after completing the Google redirect flow.
-async function handleRedirectResult() {
+async function signinGoogle() {
     try {
-        const result = await getRedirectResult(auth);
+        const provider = new GoogleAuthProvider();
 
-        // If there's no pending redirect, result is null — that's the normal
-        // case on a plain page load, not an error.
-        if (!result) return;
+        const result = await signInWithPopup(auth, provider);
 
         const user = result.user;
         const additionalInfo = getAdditionalUserInfo(result);
@@ -61,8 +48,8 @@ async function handleRedirectResult() {
 
         window.location.href = "/index.html";
     } catch (error) {
-        console.error(error.code, error.message);
+        console.error("Google Sign-In Error:", error.code, error.message);
     }
 }
 
-export { signinGoogle, handleRedirectResult };
+export { signinGoogle };
