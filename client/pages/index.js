@@ -128,7 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const formData = new FormData();
             formData.append("image", imageInput.files[0]);
 
-            const response = await fetch("https://chatsite-ejzt.onrender.com/", {
+            const response = await fetch("https://chatsite-ejzt.onrender.com/upload", {
                 method: "POST",
                 body: formData
             });
