@@ -1,4 +1,4 @@
-import { db } from "/client/firebase/firebase.js";
+import { db } from "/firebase/firebase.js";
 import { collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
 

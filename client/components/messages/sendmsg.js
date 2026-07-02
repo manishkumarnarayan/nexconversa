@@ -1,5 +1,5 @@
-import { db } from "/client/firebase/firebase.js";
-import { getmid } from "/client/components/messages/getmid.js";
+import { db } from "/firebase/firebase.js";
+import { getmid } from "/components/messages/getmid.js";
 import { collection, addDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
 export async function sendmsg(msginput, user, selectedchat){

@@ -1,4 +1,4 @@
-import { auth } from "/client/firebase/firebase.js";
+import { auth } from "/firebase/firebase.js";
 import { EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 
 

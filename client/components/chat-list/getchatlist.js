@@ -1,7 +1,7 @@
-import { db } from "/client/firebase/firebase.js";
+import { db } from "/firebase/firebase.js";
 import { collection, getDocs, getDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
-import { getchats } from "/client/components/chat-list/getchats.js";
-import { getfullName } from "/client/components/otherFunctions/getUserData.js";
+import { getchats } from "/components/chat-list/getchats.js";
+import { getfullName } from "/components/otherFunctions/getUserData.js";
 
 export function getType(name){
     return name.slice(

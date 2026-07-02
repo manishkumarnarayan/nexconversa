@@ -1,8 +1,8 @@
-import { auth , db } from "/client/firebase/firebase.js";
+import { auth , db } from "/firebase/firebase.js";
 import {
     signInWithEmailAndPassword,
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
-import { signinGoogle } from "/client/firebase/signin-google.js";
+import { signinGoogle } from "/firebase/signin-google.js";
 
 document.getElementById("login-btn").addEventListener("click", () => {
     const email = document.getElementById("email").value;
@@ -12,7 +12,7 @@ document.getElementById("login-btn").addEventListener("click", () => {
             const user = userCredential.user;
             console.log("User logged in:", user);
             setTimeout(() => {
-                window.location.href = "/client/index.html";
+                window.location.href = "/index.html";
             }, 1000);
         })
         .catch((error) => {

@@ -1,4 +1,4 @@
-import { auth, db } from "/client/firebase/firebase.js";
+import { auth, db } from "/firebase/firebase.js";
 import {
     createUserWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
@@ -10,8 +10,8 @@ import {
     where
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
-import { signinGoogle } from "/client/firebase/signin-google.js";
-import { addUser } from "/client/firebase/adduserintodb.js";
+import { signinGoogle } from "/firebase/signin-google.js";
+import { addUser } from "/firebase/adduserintodb.js";
 
 const usernameInput = document.getElementById("username");
 
@@ -71,7 +71,7 @@ document.getElementById("signup-btn").addEventListener("click", async () => {
             dob
         );
 
-        window.location.href = "/client/index.html";
+        window.location.href = "/index.html";
 
     } catch (error) {
         console.error(error);

@@ -1,5 +1,5 @@
 import { getchatlist, getmidchatlist} from "./getchatlist.js";
-import { db } from "/client/firebase/firebase.js";
+import { db } from "/firebase/firebase.js";
 import { collection, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { getchats } from "./getchats.js";
 

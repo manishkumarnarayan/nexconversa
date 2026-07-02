@@ -1,4 +1,4 @@
-import { db } from "/client/firebase/firebase.js";
+import { db } from "/firebase/firebase.js";
 import { collection, getDocs } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
 export async function getUsers(mid){

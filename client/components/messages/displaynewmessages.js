@@ -11,7 +11,7 @@ import {
     serverTimestamp,
     arrayUnion
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
-import { db } from "/client/firebase/firebase.js";
+import { db } from "/firebase/firebase.js";
 
 const userCache = {};
 

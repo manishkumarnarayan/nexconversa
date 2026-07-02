@@ -1,5 +1,5 @@
-import { auth } from "/client/firebase/firebase.js";
-import { getchatlist, getType, getName, dname, getmidchatlist } from "/client/components/chat-list/getchatlist.js";
+import { auth } from "/firebase/firebase.js";
+import { getchatlist, getType, getName, dname, getmidchatlist } from "/components/chat-list/getchatlist.js";
 
 const getmid = async (chatname) => {
     const chatlist = await getchatlist(auth.currentUser.uid)

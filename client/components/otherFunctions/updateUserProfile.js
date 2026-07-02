@@ -1,6 +1,6 @@
 import { db, 
          auth } 
-    from "/client/firebase/firebase.js";
+    from "/firebase/firebase.js";
 import { doc, 
          updateDoc,
          Timestamp,
@@ -16,7 +16,7 @@ import { verifyBeforeUpdateEmail,
         } 
     from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
 
-import {verifyUser} from "/client/components/otherFunctions/verifyUser.js"
+import {verifyUser} from "/components/otherFunctions/verifyUser.js"
 
 async function updateUsername(uid, username){
     const forbiddenCharaters = [' ','@','#','$','%','^','&','*','(',')','-','+','=','{','}','[',']','|','\\','<','>',',','/', '?', '!']
