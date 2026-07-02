@@ -1,5 +1,6 @@
 import os
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 from dotenv import load_dotenv
 import cloudinary
 import cloudinary.uploader
@@ -17,6 +18,7 @@ cloudinary.config(
 
 app = Flask(__name__)
 
+CORS(app)
 
 @app.route("/upload", methods=["POST"])
 def upload():

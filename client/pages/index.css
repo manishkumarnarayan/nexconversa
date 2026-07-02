@@ -2251,6 +2251,11 @@ body{
     overflow: hidden;
 }
 
+.profile-setting #profile-pic-setting #imageBtn{
+    justify-content: right;
+    justify-items: right;
+}
+
 .profile-setting.show #profile-pic-setting{
     display: flex;
     flex-direction: column;
