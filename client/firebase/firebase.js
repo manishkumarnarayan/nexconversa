@@ -7,7 +7,7 @@ import {
 
 const firebaseConfig = {
   apiKey: "AIzaSyDUWqiFbwQ6Yj72N2501PHyrmrmF54BHAU",
-  authDomain: "nexconversa.vercel.app",
+  authDomain: "chatsite-d92cd.firebaseapp.com",
   projectId: "chatsite-d92cd",
   storageBucket: "chatsite-d92cd.firebasestorage.app",
   messagingSenderId: "369309631086",
