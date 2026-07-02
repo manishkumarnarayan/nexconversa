@@ -100,7 +100,7 @@ function showConfirm({ title = "Are you sure?", message = "", confirmText = "Con
 document.addEventListener("DOMContentLoaded", () => {
     onAuthStateChanged(auth, async (user) => {
         if (!user) {
-            window.location.href = "/client/pages/loginpage/loginpage.html";
+            window.location.href = "/pages/loginpage/loginpage.html";
             return;
         }
         const userRef = doc(db, "users", user.uid)
