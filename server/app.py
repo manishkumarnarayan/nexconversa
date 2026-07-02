@@ -4,11 +4,13 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 import cloudinary
 import cloudinary.uploader
+import traceback
 
 # Load environment variables
 load_dotenv()
 
 # Configure Cloudinary
+
 cloudinary.config(
     cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
     api_key=os.getenv("CLOUDINARY_API_KEY"),
@@ -18,7 +20,9 @@ cloudinary.config(
 
 app = Flask(__name__)
 
-CORS(app)
+CORS(app,origin=[
+    'http://127.0.0.1:5500'
+])
 
 @app.route("/upload", methods=["POST"])
 def upload():
@@ -49,6 +53,7 @@ def upload():
         })
 
     except Exception as e:
+        traceback.print_exception()
         return jsonify({
             "success": False,
             "message": str(e)

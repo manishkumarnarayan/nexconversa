@@ -128,14 +128,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const formData = new FormData();
             formData.append("image", imageInput.files[0]);
 
-            const response = await fetch("https://chatsite-ejzt.onrender.com/upload", {
+            const response = await fetch("http://127.0.0.1:5000/upload", {
                 method: "POST",
                 body: formData
             });
 
             const data = await response.json();
 
-            console.log(data.url);
+            console.log(data);
         });
         const usernameInput = document.getElementById('username-input')
         const fullNameInput = document.getElementById('full-name-input')
