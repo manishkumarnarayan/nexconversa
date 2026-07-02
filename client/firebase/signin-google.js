@@ -30,7 +30,7 @@ async function addUser(user) {
     });
 
     await setDoc(doc(db, "usernames", user.uid), {
-        username,
+        username: username,
     });
 }
 
