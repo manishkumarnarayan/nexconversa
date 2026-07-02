@@ -21,7 +21,8 @@ cloudinary.config(
 app = Flask(__name__)
 
 CORS(app,origin=[
-    'http://127.0.0.1:5500'
+    'http://127.0.0.1:5500',
+    'https://nexconversa.vercel.app'
 ])
 
 @app.route("/upload", methods=["POST"])
