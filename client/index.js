@@ -880,7 +880,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (msginputEl && selectedchat !== null) {
                 const msgVal = msginputEl.value.trim();
                 if (msgVal !== "") {
-                    sendmsg(msgVal, user, selectedchat);
+                    let mid = document.getElementById('chat-name').getAttribute('mid')
+                    console.log(mid)
+                    sendmsg(msgVal, user, mid);
                     msginputEl.value = "";
                     autoResize();
                 }
