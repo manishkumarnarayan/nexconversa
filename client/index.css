@@ -41,6 +41,8 @@ body{
     justify-content: start;
     align-items: center;
     align-content: center;
+    padding: 5px;
+    gap: 10px;
 }
 .chats{
     height: 97%;
@@ -58,6 +60,8 @@ body{
 #chats{
     max-height: 100%;
     scrollbar-width: none;
+    grid-column: 1/2;
+    grid-row: 3/5;
     overflow: scroll;
 }
 
@@ -72,6 +76,7 @@ body{
     height: 100%;
     z-index: 10;
     grid-column: 1/2;
+    grid-row: 4/5;
 }
 
 #add-btn{
@@ -120,8 +125,8 @@ body{
 }
 
 .profile{
-    height: 7.5%;
-    width: 80%;
+    width: 85%;
+    aspect-ratio: 1/1;
     border-radius: 50%;
     margin-top: 15%;
     cursor: pointer;
@@ -1011,12 +1016,6 @@ body{
         border-radius: 0;
     }
 
-    .profile {
-        width: 44px;
-        height: 44px;
-        margin-top: 20px;
-    }
-
     .chats {
         width: calc(100% - 60px);
         height: 100%;
@@ -1131,13 +1130,6 @@ body{
     }
 
     #add-btn {
-        width: 48px;
-        height: 48px;
-        min-width: 48px;
-        min-height: 48px;
-    }
-
-    .left-bar-btn {
         width: 48px;
         height: 48px;
         min-width: 48px;
@@ -1693,8 +1685,8 @@ body{
 /* Friends Button in Left Sidebar */
 .left-bar-btn {
     position: relative;
-    width: 44px;
-    height: 44px;
+    width: 85%;
+    aspect-ratio: 1/1;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -1703,7 +1695,6 @@ body{
     border: none;
     color: #ffffff;
     cursor: pointer;
-    margin-top: 20px;
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     outline: none;
 }
