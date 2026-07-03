@@ -940,6 +940,7 @@ body{
     text-transform: capitalize;
     letter-spacing: 0.5px;
     user-select: none;
+    text-align: left;
 }
 
 .chatbubble .message-text {
