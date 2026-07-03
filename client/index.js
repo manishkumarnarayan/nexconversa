@@ -219,6 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
             doUpdate = false
             updateBtnRef.style.color = 'rgb(100, 100, 100)'
         })
+        
         const userSnapshot = await getDocs(query(collection(db, "users"), where("uid", "==", user.uid)));
         const currentUserData = userSnapshot.docs[0].data();
         const currentUserInfo = {
