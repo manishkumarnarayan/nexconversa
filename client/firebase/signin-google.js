@@ -35,6 +35,7 @@ async function addUser(user) {
 
 async function signinGoogle() {
     try {
+        setTimeout
         const provider = new GoogleAuthProvider();
 
         const result = await signInWithPopup(auth, provider);
