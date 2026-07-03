@@ -1,11 +1,9 @@
 import { db } from "/firebase/firebase.js";
-import { getmid } from "/components/messages/getmid.js";
 import { collection, addDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 
 export async function sendmsg(msginput, user, mid){
     if (msginput.trim() === "") return;
-    // let mid = null;
-    // mid = await getmid(selectedchat);
+
     if (!mid) return;
     
     const msgref = collection(db, "chats", String(mid), "messages");

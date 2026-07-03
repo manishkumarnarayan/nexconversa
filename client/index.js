@@ -881,7 +881,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 const msgVal = msginputEl.value.trim();
                 if (msgVal !== "") {
                     let mid = document.getElementById('chat-name').getAttribute('mid')
-                    console.log(mid)
                     sendmsg(msgVal, user, mid);
                     msginputEl.value = "";
                     autoResize();
