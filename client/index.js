@@ -8,7 +8,7 @@ import { initAddChats } from "/components/chat/addChats.js";
 import { getUsername, getfullName, getEmail, getDob } from "/components/otherFunctions/getUserData.js";
 import { sendFriendRequest, acceptFriendRequest, rejectFriendRequest, startDirectChat, blockUser, unblockUser } from "/components/chat/friendsService.js";
 import { updateUsername, updateFullName, updateUserEmail, updateDob, updatePfp } from "/components/otherFunctions/updateUserProfile.js";
-
+import { updateemail, updateUsername as updateUsernameDb } from "/components/otherFunctions/databaseUpdate.js";
 // Toast notification system
 const _toastContainer = document.createElement("div");
 _toastContainer.id = "toast-container";
@@ -103,20 +103,73 @@ document.addEventListener("DOMContentLoaded", () => {
             window.location.href = "/pages/loginpage/loginpage.html";
             return;
         }
-        const userRef = doc(db, "users", user.uid)
-        const userReff = query(collection(db, "users"), where("uid", "==", user.uid))
-        const userS = await getDocs(userReff)
-        const userData = userS.docs[0].data()
-        const email = userData.email
-        if (email == user.email) {
-            await updateDoc(userRef, {
-                email: email
-            })
-        }
+        await updateemail();
+        await updateUsernameDb();
+
+        // UI settings related things
+        const settingsBtn = document.getElementById("settings");
+        let mouseLeft = false
+        let menuactive = false
+
+        settingsBtn.addEventListener("mouseenter", () => {
+            mouseLeft = true
+            settingsBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <path fill="currentColor" fill-rule="evenodd" d="M14.208 4.83q.68.21 1.3.54l1.833-1.1a1 1 0 0 1 1.221.15l1.018 1.018a1 1 0 0 1 .15 1.221l-1.1 1.833q.33.62.54 1.3l2.073.519a1 1 0 0 1 .757.97v1.438a1 1 0 0 1-.757.97l-2.073.519q-.21.68-.54 1.3l1.1 1.833a1 1 0 0 1-.15 1.221l-1.018 1.018a1 1 0 0 1-1.221.15l-1.833-1.1q-.62.33-1.3.54l-.519 2.073a1 1 0 0 1-.97.757h-1.438a1 1 0 0 1-.97-.757l-.519-2.073a7.5 7.5 0 0 1-1.3-.54l-1.833 1.1a1 1 0 0 1-1.221-.15L4.42 18.562a1 1 0 0 1-.15-1.221l1.1-1.833a7.5 7.5 0 0 1-.54-1.3l-2.073-.519A1 1 0 0 1 2 12.72v-1.438a1 1 0 0 1 .757-.97l2.073-.519q.21-.68.54-1.3L4.27 6.66a1 1 0 0 1 .15-1.221L5.438 4.42a1 1 0 0 1 1.221-.15l1.833 1.1q.62-.33 1.3-.54l.519-2.073A1 1 0 0 1 11.28 2h1.438a1 1 0 0 1 .97.757zM12 16a4 4 0 1 0 0-8a4 4 0 0 0 0 8" />
+                </svg>`
+        });
+        settingsBtn.addEventListener("mouseleave", () => {
+            if (!menuactive)
+            mouseLeft = false
+            settingsBtn.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                    <path d="M0 0h24v24H0z" fill="none" />
+                    <path fill="currentColor" fill-rule="evenodd" d="M12.563 3.2h-1.126l-.645 2.578l-.647.2a6.3 6.3 0 0 0-1.091.452l-.599.317l-2.28-1.368l-.796.797l1.368 2.28l-.317.598a6.3 6.3 0 0 0-.453 1.091l-.199.647l-2.578.645v1.126l2.578.645l.2.647q.173.568.452 1.091l.317.599l-1.368 2.28l.797.796l2.28-1.368l.598.317q.523.278 1.091.453l.647.199l.645 2.578h1.126l.645-2.578l.647-.2a6.3 6.3 0 0 0 1.091-.452l.599-.317l2.28 1.368l.796-.797l-1.368-2.28l.317-.598q.278-.523.453-1.091l.199-.647l2.578-.645v-1.126l-2.578-.645l-.2-.647a6.3 6.3 0 0 0-.452-1.091l-.317-.599l1.368-2.28l-.797-.796l-2.28 1.368l-.598-.317a6.3 6.3 0 0 0-1.091-.453l-.647-.199zm2.945 2.17l1.833-1.1a1 1 0 0 1 1.221.15l1.018 1.018a1 1 0 0 1 .15 1.221l-1.1 1.833q.33.62.54 1.3l2.073.519a1 1 0 0 1 .757.97v1.438a1 1 0 0 1-.757.97l-2.073.519q-.21.68-.54 1.3l1.1 1.833a1 1 0 0 1-.15 1.221l-1.018 1.018a1 1 0 0 1-1.221.15l-1.833-1.1q-.62.33-1.3.54l-.519 2.073a1 1 0 0 1-.97.757h-1.438a1 1 0 0 1-.97-.757l-.519-2.073a7.5 7.5 0 0 1-1.3-.54l-1.833 1.1a1 1 0 0 1-1.221-.15L4.42 18.562a1 1 0 0 1-.15-1.221l1.1-1.833a7.5 7.5 0 0 1-.54-1.3l-2.073-.519A1 1 0 0 1 2 12.72v-1.438a1 1 0 0 1 .757-.97l2.073-.519q.21-.68.54-1.3L4.27 6.66a1 1 0 0 1 .15-1.221L5.438 4.42a1 1 0 0 1 1.221-.15l1.833 1.1q.62-.33 1.3-.54l.519-2.073A1 1 0 0 1 11.28 2h1.438a1 1 0 0 1 .97.757l.519 2.073q.68.21 1.3.54zM12 14.8a2.8 2.8 0 1 0 0-5.6a2.8 2.8 0 0 0 0 5.6m0 1.2a4 4 0 1 1 0-8a4 4 0 0 1 0 8" />
+                </svg>
+                `
+        });
+        const colorPicker = new iro.ColorPicker("#main-color", {
+            width: 100,
+            layoutDirection:'horizontal',
+            layout: [
+                {
+                    component: iro.ui.Wheel,
+                },
+                {
+                    component: iro.ui.Slider,
+                    options: {
+                        sliderType: "saturation"
+                    }
+                },
+                {
+                    component: iro.ui.Slider,
+                    options: {
+                        sliderType: "alpha"
+                    }
+                },
+                {
+                    component: iro.ui.Slider,
+                    options: {
+                        sliderType: "value"
+                    }
+                },
+            ],
+            borderWidth: 0
+        });
+
+        colorPicker.on("color:change", function(color) {
+            console.log(color.rgbaString);
+            document.getElementById("messages").style.backgroundColor = color.rgbaString;
+            document.getElementById("left-bar").style.backgroundColor = color.rgbaString;
+            document.getElementById("chats-container").style.backgroundColor = color.rgbaString;
+            // document.getElementById("temp").style.color = color.rgbaString;
+        });
+        
+        // pfp related things
         const imageInput = document.getElementById("imageInput");
         const resetPfp = document.getElementById('resetImg');
         const imageBtn = document.getElementById("imageBtn");
-
         resetPfp.addEventListener('click',async () => {
             let pfpp = await updatePfp(user.uid,'https://res.cloudinary.com/dluqa1ct0/image/upload/v1779180098/pfp_jcxqp6.jpg')
             let pfpref = document.querySelectorAll('#profile-pic')
