@@ -129,6 +129,19 @@ document.addEventListener("DOMContentLoaded", () => {
                 </svg>
                 `
         });
+        settingsBtn.addEventListener('click', () => {
+            if (menuactive) {
+                document.getElementById("site-setting").style.display = "none";
+                menuactive = false
+            }else {
+                document.getElementById("site-setting").style.display = "grid";
+                menuactive = true
+            }
+        })
+        document.getElementById("close-site-setting-btn").addEventListener('click', () => {
+            document.getElementById("site-setting").style.display = "none";
+            menuactive = false
+        })
         const colorPicker = new iro.ColorPicker("#main-color", {
             width: 100,
             layoutDirection:'horizontal',

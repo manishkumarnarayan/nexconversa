@@ -47,6 +47,7 @@ body{
 }
 .chats{
     height: 97%;
+    padding: 5px;
     width: 25%;
     background: rgba(0, 0, 0, 0.5);
     border-radius: 10px;
@@ -226,6 +227,7 @@ body{
     font-weight: 200;
     border-radius: 10px;
     overflow: hidden;
+    padding: 5px;
     transition: ease-in-out 0.5s;
 
 }
@@ -1419,7 +1421,20 @@ body{
         width: 130px;
         border-radius: 50%;
     }
+
+    #site-setting{
+        left: 0;
+        top: 0;
+        width: 100vw;
+        height: 100dvh;
+        border-radius: 0;
+        border: none;
+        z-index: 2000;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
 }
+
 
 /* Modal Overlay styling */
 .modal-overlay {
@@ -2963,10 +2978,10 @@ body{
 .site-setting{
     position: absolute;
     left: calc(5% + 15px);
-    top: 4%;
+    top: 15%;
     width: 350px;
     height: 480px;
-    background: rgba(15, 15, 15, 0.93);
+    background: rgba(15, 15, 15, 1);
     backdrop-filter: blur(25px);
     -webkit-backdrop-filter: blur(25px);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -2980,8 +2995,8 @@ body{
     color: #d1d5db;
     padding: 10px;
     padding-top: 0px;
-    /* display: none; */
-    display: grid;
+    display: none;
+    /* display: grid; */
     grid-template-columns: 1fr 1fr 1fr;
     grid-template-rows: 50px 1fr 1fr 1fr 1fr;
     grid-template-areas:
