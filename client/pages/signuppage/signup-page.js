@@ -48,7 +48,10 @@ document.getElementById("signup-btn").addEventListener("click", async () => {
         const fullName = document.getElementById("name").value.trim();
         const dob = document.getElementById("dob").value;
         const usernameExists = await checkUsername(username);
-
+        if (fullName.trim() === "" || email.trim() === "" || password.trim() === "" || dob.trim() === "") {
+            alert("Please fill all the fields.");
+            return;
+        }
         if (usernameExists) {
             alert("Username already exists.");
             return;
