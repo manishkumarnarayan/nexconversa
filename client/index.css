@@ -1016,11 +1016,10 @@ body{
     }
 
     .left-bar {
-        width: 60px;
+        width: 15%;
         height: 100%;
         border-radius: 0;
     }
-
     .chats {
         width: calc(100% - 60px);
         height: 100%;
@@ -3001,7 +3000,8 @@ body{
     grid-template-rows: 50px 1fr 1fr 1fr 1fr;
     grid-template-areas:
     "header header header"
-    "main-color-theme main-color-theme main-color-theme";
+    "main-color-theme main-color-theme main-color-theme"
+    "chatbubble-color chatbubble-color chatbubble-color";
 }
 
 .site-setting #site-setting-header{
@@ -3034,9 +3034,11 @@ body{
 .site-setting input{
     border: none;
 }
-#picker .IroColorPicker{
+.site-setting #chatbubble-color-theme{
+    grid-area: chatbubble-color;
     display: flex;
-    flex-direction: column;
-    justify-items: center;
+    flex-direction: row;
+    justify-content: space-between;
     align-items: center;
+    padding: 10px;
 }

@@ -8,8 +8,5 @@
             "source": "/__/firebase/:path*",
             "destination": "https://chatsite-d92cd.firebaseapp.com/__/firebase/:path*"
         }
-    ],
-    "git": {
-        "deploymentEnabled": false
-    }
+    ]
 }
