@@ -10,7 +10,6 @@ document.getElementById("login-btn").addEventListener("click", () => {
     signInWithEmailAndPassword(auth, email, password)
     .then((userCredential) => {
         const user = userCredential.user;
-        console.log("User logged in:", user);
         setTimeout(() => {
             window.location.href = "/index.html";
         }, 1000);
@@ -18,7 +17,6 @@ document.getElementById("login-btn").addEventListener("click", () => {
     .catch((error) => {
         const errorCode = error.code;
         const errorMessage = error.message;
-        console.log("Error:", errorCode, errorMessage);
     });
 });
     

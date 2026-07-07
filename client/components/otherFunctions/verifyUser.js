@@ -15,7 +15,6 @@ async function verifyUser(){
     verificationBtn.addEventListener("click", () => {
         const password = document.getElementById("passwordVerification");
         const user = auth.currentUser;
-        console.log(user.email, password.value)
         const credential = EmailAuthProvider.credential(user.email, password.value);
         reauthenticateWithCredential(user, credential).then(() => {
             resolve(true);

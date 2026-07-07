@@ -78,7 +78,6 @@ async function updateFullName(uid, fullName){
 }
 
 async function isEmailUpdated(email){
-    console.log(email)
     let time = 60
     return new Promise((resolve, reject) => {
         const userRef = doc(db, "users", uid)
@@ -90,7 +89,6 @@ async function isEmailUpdated(email){
                 resolve(false)
             }
             auth.currentUser.reload()
-            console.log(auth.currentUser.email == email)
             if(auth.currentUser.email == email){
                 clearInterval(intervalId)
                 resolve(true)
@@ -103,7 +101,6 @@ async function updateUserEmail(uid, email){
     const userRef = doc(db, "users", uid)
     verifyUser().then(async (res)=>{
         if(res){
-            console.log(res)
             await verifyBeforeUpdateEmail(
                 auth.currentUser, 
                 email
@@ -112,7 +109,6 @@ async function updateUserEmail(uid, email){
             document.getElementById("verification-email-timer").style.display = "flex"
             await isEmailUpdated(email).then(async (res) => {
                 if(res){
-                    console.log('heinnnn')
                     document.getElementById("verification-email-timer").style.display = "none"
                     document.getElementById("verification-box").style.display = "flex"
                     document.getElementById("time").innerHTML = ""

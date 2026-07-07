@@ -43,7 +43,9 @@ async function displayChats(uid, prefix=''){
         chatsList.innerHTML = "";
         return;
     }
-
+    if(chatMids.length){
+        document.getElementById("tempmsg").style.display = "none";
+    }
     // Since Firebase 'in' queries allow up to 30 items:
     const q = query(collection(db, "chats"), where("mid", "in", chatMids));
 
