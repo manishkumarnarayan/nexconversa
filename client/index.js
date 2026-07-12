@@ -903,9 +903,11 @@ document.addEventListener("DOMContentLoaded", () => {
         let selectedchat = null
         let unsubscribe = null;
         let notselected = true
+        let currentSelectedMid = null;
         chatlist.addEventListener("click", async(e) => {
             let mid = e.target.getAttribute('mid')
             if (e.target.tagName !== "LI") return
+            currentSelectedMid = mid;
             selectedchat = e.target.innerHTML;
             selectedchat = selectedchat.replace("&amp;","&")
             let chat = document.querySelectorAll("#chat-name")
@@ -936,10 +938,37 @@ document.addEventListener("DOMContentLoaded", () => {
             if(unsubscribe){
                 unsubscribe()
             }
+
+            // Fetch chat details and role
+            let chatType = null;
+            let userRole = null;
+            try {
+                const chatDoc = await getDoc(doc(db, "chats", mid));
+                if (chatDoc.exists()) {
+                    const chatData = chatDoc.data();
+                    chatType = chatData.type;
+                    if (chatType === "group") {
+                        const memberSnap = await getDoc(doc(db, "chats", mid, "members", user.uid));
+                        userRole = memberSnap.exists() ? memberSnap.data().role : "member";
+                    }
+                }
+            } catch (err) {
+                console.error("Error loading chat type / role:", err);
+            }
+
+            // Prevent race condition if user clicked another chat while loading details
+            if (currentSelectedMid !== mid) return;
+
             unsubscribe = onSnapshot(query(collection(db, 'chats',mid, 'messages'), orderBy('timestamp', 'asc')), (snapshot) => {
                 snapshot.docChanges().forEach(async (change) => {
+                    if (currentSelectedMid !== mid) return;
                     if(change.type === "added"){
-                        displaynewmessage(change.doc, user.uid, mid)
+                        displaynewmessage(change.doc, user.uid, mid, chatType, userRole)
+                    } else if(change.type === "removed") {
+                        const msgLi = document.getElementById(`msg-${change.doc.id}`);
+                        if (msgLi) {
+                            msgLi.remove();
+                        }
                     }
                 })
             })
@@ -1635,6 +1664,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 !e.target.closest(".member-actions-modal") &&
                 e.target !== chatSettingBackdrop) {
                 closeChatSettingMenu();
+            }
+            if (!e.target.closest(".msg-options-container")) {
+                document.querySelectorAll(".msg-options-dropdown").forEach(d => {
+                    d.classList.remove("show");
+                });
             }
         });
     })

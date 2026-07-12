@@ -9,7 +9,8 @@ import {
     arrayRemove, 
     setDoc, 
     serverTimestamp,
-    arrayUnion
+    arrayUnion,
+    deleteDoc
 } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
 import { db } from "/firebase/firebase.js";
 
@@ -79,7 +80,7 @@ async function deletePrivateChat(mid, userA, userB) {
     await batch.commit();
 }
 
-export function displaynewmessage(messageDoc, uid, mid) {
+export function displaynewmessage(messageDoc, uid, mid, currentChatType = null, currentUserRoleInChat = null) {
     // If it's a legacy or basic data structure, handle compatibility
     let msg;
     let messageId;
@@ -296,61 +297,125 @@ export function displaynewmessage(messageDoc, uid, mid) {
         return;
     }
 
-    // Normal message rendering
-    const issender = msg.sender && msg.sender.id === uid;
-    
-    const li = document.createElement("li");
-    li.classList.add(issender ? "outgoing-msg" : "incoming-msg");
-    
-    const chatbubble = document.createElement("div");
-    chatbubble.setAttribute("class", "chatbubble");
-    if (issender) {
-        chatbubble.classList.add("sender");
-    }
-    
-    const messageText = document.createElement("div");
-    messageText.setAttribute("class", "message-text");
-    messageText.innerHTML = msg.message;
-    
-    const date = document.createElement("div");
-    date.setAttribute("class", "message-date");
-    
-    const msgDate = msg.timestamp ? new Date(msg.timestamp.toMillis()) : new Date();
-    date.innerHTML = msgDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    
-    if (!issender && msg.sender) {
-        const senderName = document.createElement("div");
-        senderName.setAttribute("class", "sender-name");
-        chatbubble.appendChild(senderName);
-        
-        const senderId = msg.sender.id;
-        if (userCache[senderId]) {
-            senderName.innerHTML = userCache[senderId];
-        } else {
-            senderName.innerHTML = "Loading...";
-            getDoc(msg.sender).then((senderDoc) => {
-                if (senderDoc.exists()) {
-                    const fullName = senderDoc.data().fullName;
-                    userCache[senderId] = fullName;
-                    senderName.innerHTML = fullName;
-                } else {
-                    senderName.innerHTML = "Unknown User";
-                }
-            }).catch((err) => {
-                console.error("Error fetching sender details:", err);
-                senderName.innerHTML = "Error";
+    // Normal message rendering — each message's data is frozen in its own block scope
+    // so that every closure (copy, delete) captures the correct messageId and mid.
+    {
+        const _msgId   = messageId;   // frozen copy for this message
+        const _mid     = mid;          // frozen copy of the chat ID
+        const _issender = (msg.sender && msg.sender.id === uid);
+
+        const li = document.createElement("li");
+        li.classList.add(_issender ? "outgoing-msg" : "incoming-msg");
+        if (_msgId) li.id = "msg-" + _msgId;
+
+        const chatbubble = document.createElement("div");
+        chatbubble.className = "chatbubble";
+        if (_issender) chatbubble.classList.add("sender");
+
+        const messageText = document.createElement("div");
+        messageText.className = "message-text";
+        messageText.innerHTML = msg.message;
+
+        const date = document.createElement("div");
+        date.className = "message-date";
+        const msgDate = msg.timestamp ? new Date(msg.timestamp.toMillis()) : new Date();
+        date.innerHTML = msgDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+        if (!_issender && msg.sender) {
+            const senderName = document.createElement("div");
+            senderName.className = "sender-name";
+            chatbubble.appendChild(senderName);
+            const senderId = msg.sender.id;
+            if (userCache[senderId]) {
+                senderName.innerHTML = userCache[senderId];
+            } else {
+                senderName.innerHTML = "Loading...";
+                getDoc(msg.sender).then((senderDoc) => {
+                    if (senderDoc.exists()) {
+                        const fullName = senderDoc.data().fullName;
+                        userCache[senderId] = fullName;
+                        senderName.innerHTML = fullName;
+                    } else {
+                        senderName.innerHTML = "Unknown User";
+                    }
+                }).catch(() => { senderName.innerHTML = "Error"; });
+            }
+        }
+
+        chatbubble.appendChild(messageText);
+        chatbubble.appendChild(date);
+
+        // ── Three-dot options menu ──────────────────────────────────────
+        if (_msgId) {
+            const optionsContainer = document.createElement("div");
+            optionsContainer.className = "msg-options-container";
+
+            const optionsBtn = document.createElement("button");
+            optionsBtn.className = "msg-options-btn";
+            optionsBtn.setAttribute("aria-label", "Message options");
+            optionsBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.5"></circle><circle cx="12" cy="5" r="1.5"></circle><circle cx="12" cy="19" r="1.5"></circle></svg>`;
+
+            const dropdown = document.createElement("div");
+            dropdown.className = "msg-options-dropdown";
+
+            // ── Copy ────────────────────────────────────────────────────
+            const copyBtn = document.createElement("button");
+            copyBtn.className = "msg-dropdown-item copy-btn";
+            copyBtn.textContent = "Copy";
+            copyBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                dropdown.classList.remove("show");
+                const textToCopy = messageText.innerText || messageText.textContent || "";
+                navigator.clipboard.writeText(textToCopy).catch(err => {
+                    console.error("Could not copy text:", err);
+                });
+            });
+            dropdown.appendChild(copyBtn);
+
+            // ── Delete (only for sender OR group owner) ─────────────────
+            const canDelete = _issender || (currentChatType === "group" && currentUserRoleInChat === "owner");
+            if (canDelete) {
+                const deleteBtn = document.createElement("button");
+                deleteBtn.className = "msg-dropdown-item delete-btn";
+                deleteBtn.textContent = "Delete";
+
+                // Capture _msgId and _mid via the enclosing block scope (not a closure over outer let)
+                deleteBtn.addEventListener("click", (function(_capturedMid, _capturedMsgId) {
+                    return async function(e) {
+                        e.stopPropagation();
+                        dropdown.classList.remove("show");
+                        if (confirm("Are you sure you want to delete this message?")) {
+                            try {
+                                await deleteDoc(doc(db, "chats", _capturedMid, "messages", _capturedMsgId));
+                            } catch (err) {
+                                console.error("Error deleting message:", err);
+                            }
+                        }
+                    };
+                })(_mid, _msgId));
+
+                dropdown.appendChild(deleteBtn);
+            }
+
+            optionsContainer.appendChild(optionsBtn);
+            optionsContainer.appendChild(dropdown);
+            chatbubble.appendChild(optionsContainer);
+
+            optionsBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                document.querySelectorAll(".msg-options-dropdown").forEach(d => {
+                    if (d !== dropdown) d.classList.remove("show");
+                });
+                dropdown.classList.toggle("show");
             });
         }
-    }
-    
-    chatbubble.appendChild(messageText);
-    chatbubble.appendChild(date);
-    li.appendChild(chatbubble);
-    msgbox.appendChild(li);
-    
-    if (isscroll || issender) {
-        setTimeout(() => {
-            msgbox.scrollTo(0, msgbox.scrollHeight);
-        }, 50);
+        // ───────────────────────────────────────────────────────────────
+
+        li.appendChild(chatbubble);
+        msgbox.appendChild(li);
+
+        if (isscroll || _issender) {
+            setTimeout(() => { msgbox.scrollTo(0, msgbox.scrollHeight); }, 50);
+        }
     }
 }
